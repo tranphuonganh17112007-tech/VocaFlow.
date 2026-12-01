@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VocaFlow - Học từ vựng trôi chảy, tự nhiên như dòng chảy</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb, #0284c7);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.22);
+    }
+
+    .brand {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .hud {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    h2 {
+      font-size: 1.28rem;
+      margin-bottom: 4px;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    /* Flashcard */
+    .flashcard {
+      min-height: 205px;
+      border: 2px solid #bfdbfe;
+      background: linear-gradient(180deg, #eff6ff, #ffffff);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      margin-bottom: 16px;
+      user-select: none;
+    }
+
+    .word-en {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .phonetic {
+      color: var(--muted);
+      margin: 6px 0 10px;
+    }
+
+    .meaning-box {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-top: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      font-weight: 700;
+      min-height: 24px;
+    }
+
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+    .warn { color: var(--warn); }
+
+    /* Game 1: Vượt chướng ngại vật */
+    .track {
+      position: relative;
+      height: 190px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 65%, #86efac 65%, #4ade80 100%);
+      border-radius: 16px;
+      border: 2px solid #93c5fd;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .runner {
+      position: absolute;
+      bottom: 48px;
+      left: 48px;
+      background: #1e3a8a;
+      color: #fff;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(30, 58, 138, 0.25);
+      transition: bottom 0.25s ease, left 0.35s ease;
+    }
+
+    .runner.jump {
+      bottom: 112px;
+    }
+
+    .obstacle {
+      position: absolute;
+      bottom: 48px;
+      right: 75px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.28);
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.3s ease;
+    }
+
+    /* Game 2: Câu cá từ vựng */
+    .pond {
+      position: relative;
+      min-height: 220px;
+      background: linear-gradient(180deg, #fef9c3 0%, #fef9c3 28%, #0284c7 28%, #0369a1 100%);
+      border-radius: 16px;
+      border: 2px solid #7dd3fc;
+      padding: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .hook-line {
+      font-weight: 800;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.85);
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 34px;
+    }
+
+    .fish-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .fish-btn {
+      background: #ffffff;
+      color: #0c4a6e;
+      border: 2px solid #bae6fd;
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .fish-btn:hover {
+      transform: translateY(-3px);
+      background: #e0f2fe;
+      border-color: #38bdf8;
+    }
+
+    .fish-btn.caught {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    .info-list {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    .info-list li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VocaFlow - Học từ vựng trôi chảy, tự nhiên như dòng chảy</div>
+    <div class="hud">
+      <div class="pill">Điểm: <span id="scoreVal">0</span></div>
+      <div class="pill">Chướng ngại đã vượt: <span id="hurdleCount">0</span></div>
+      <div class="pill">Cá đã câu: <span id="fishCount">0</span></div>
+      <div class="pill">Từ đã học: <span id="masteredVal">0</span>/18</div>
+    </div>
+  </header>
+
+  <nav>
+    <button class="nav-btn active" onclick="switchTab('flashcard', this)">1. Flashcard (18 từ)</button>
+    <button class="nav-btn" onclick="switchTab('dictation', this)">2. Nghe & Gõ từ</button>
+    <button class="nav-btn" onclick="switchTab('grammar', this)">3. Ngữ pháp (16 câu)</button>
+    <button class="nav-btn" onclick="switchTab('hurdleGame', this)">4. Vượt chướng ngại vật</button>
+    <button class="nav-btn" onclick="switchTab('fishingGame', this)">5. Câu cá từ vựng</button>
+    <button class="nav-btn" onclick="switchTab('about', this)">Giới thiệu Sản phẩm</button>
+  </nav>
+
+  <main>
+    <!-- 1. FLASHCARD -->
+    <section id="flashcard" class="panel active">
+      <h2>Chức năng 1: Flashcard Từ vựng & Phát âm (18 từ)</h2>
+      <p class="desc">Thẻ <strong id="fcCounter">1/18</strong> — Bấm vào thẻ để xem nghĩa tiếng Việt, nghe phát âm và làm quen từ trước khi vào game.</p>
+      <div class="flashcard" onclick="flipCard()">
+        <div class="word-en" id="fcWord"></div>
+        <div class="phonetic" id="fcPhonetic"></div>
+        <div class="meaning-box" id="fcMeaning" style="display:none;"></div>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="speakWord(vocabList[fcIndex].en)">Nghe phát âm</button>
+        <button class="btn btn-outline" onclick="flipCard()">Lật xem nghĩa</button>
+        <button class="btn btn-outline" onclick="prevCard()">Từ trước</button>
+        <button class="btn" onclick="nextCard()">Từ tiếp theo</button>
+      </div>
+    </section>
+
+    <!-- 2. NGHE & GÕ TỪ -->
+    <section id="dictation" class="panel">
+      <h2>Chức năng 2: Luyện nghe & Gõ chính tả (18 từ)</h2>
+      <p class="desc">Câu <strong id="dictCounter">1/18</strong> — Nghe từ tiếng Anh và gõ lại đúng từ để tích điểm.</p>
+      <div class="box">
+        <div>Gợi ý nghĩa tiếng Việt: <strong id="dictHint"></strong></div>
+        <div class="input-row">
+          <button class="btn" onclick="speakWord(vocabList[dictIndex].en)">Nghe từ</button>
+          <input type="text" id="dictInput" placeholder="Gõ từ tiếng Anh bạn nghe được..." onkeydown="if(event.key==='Enter') checkDictation()" />
+          <button class="btn" onclick="checkDictation()">Kiểm tra</button>
+          <button class="btn btn-outline" onclick="nextDictation()">Từ khác</button>
+        </div>
+        <div class="feedback" id="dictFeedback"></div>
+      </div>
+    </section>
+
+    <!-- 3. TRẮC NGHIỆM NGỮ PHÁP -->
+    <section id="grammar" class="panel">
+      <h2>Chức năng 3: Trắc nghiệm Ngữ pháp (16 câu)</h2>
+      <p class="desc">Câu <strong id="gramCounter">1/16</strong> — Chọn đáp án đúng để hoàn thành câu và xem giải thích nhanh.</p>
+      <div class="box">
+        <div id="grammarQ" style="font-weight:700; font-size:1.08rem;"></div>
+        <div class="options-grid" id="grammarOpts"></div>
+        <div class="feedback" id="grammarFeedback"></div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-outline" onclick="nextGrammar()">Câu tiếp theo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TRÒ CHƠI VƯỢT CHƯỚNG NGẠI VẬT -->
+    <section id="hurdleGame" class="panel">
+      <h2>Trò chơi 1: Vượt chướng ngại vật Từ vựng</h2>
+      <p class="desc">Trước mặt người chạy là một chướng ngại vật mang <strong>nghĩa tiếng Việt</strong>. Chọn đúng từ tiếng Anh để bật nhảy vượt qua!</p>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="hurdleProgress"></div>
+      </div>
+
+      <div class="track">
+        <div class="runner" id="runner">Người chạy</div>
+        <div class="obstacle" id="hurdleObstacle">Rào: ...</div>
+      </div>
+
+      <div class="box">
+        <div>Chọn từ tiếng Anh tương ứng với chướng ngại vật để nhảy qua:</div>
+        <div class="options-grid" id="hurdleChoices"></div>
+        <div class="feedback" id="hurdleFeedback"></div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-outline" onclick="nextHurdle()">Chướng ngại vật tiếp theo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TRÒ CHƠI CÂU CÁ TỪ VỰNG -->
+    <section id="fishingGame" class="panel">
+      <h2>Trò chơi 2: Câu cá Từ vựng Tiếng Anh</h2>
+      <p class="desc">Nhìn mồi câu nghĩa tiếng Việt phía trên, sau đó bấm vào con cá mang <strong>từ tiếng Anh đúng</strong> để giật cá lên bờ!</p>
+
+      <div class="pond">
+        <div class="hook-line">Mồi câu (Nghĩa tiếng Việt): <span id="baitMeaning">...</span></div>
+        <div class="fish-row" id="fishRow"></div>
+      </div>
+
+      <div class="box">
+        <div class="controls">
+          <button class="btn" onclick="speakWord(currentFishTarget.en)">Nghe gợi ý phát âm</button>
+          <button class="btn btn-outline" onclick="spawnFishRound()">Thả mồi / Ván câu mới</button>
+        </div>
+        <div class="feedback" id="fishFeedback"></div>
+      </div>
+    </section>
+
+    <!-- GIỚI THIỆU SẢN PHẨM SỐ -->
+    <section id="about" class="panel">
+      <h2>Giới thiệu Sản phẩm số: VocaFlow</h2>
+      <p class="desc">VocaFlow - Học từ vựng trôi chảy, tự nhiên như dòng chảy — Tài liệu tóm tắt các chức năng học tập và trò chơi tương tác phục vụ bài báo cáo nhóm.</p>
+      <ul class="info-list">
+        <li><strong>3 Chức năng học tập:</strong> 18 Flashcard từ vựng kèm phát âm, 18 câu luyện nghe & gõ chính tả, 16 câu trắc nghiệm ngữ pháp có giải thích.</li>
+        <li><strong>2 Trò chơi vừa học vừa chơi:</strong> Vượt chướng ngại vật (chọn từ tiếng Anh đúng để nhảy qua rào nghĩa tiếng Việt) và Câu cá từ vựng (bấm chọn cá mang từ tiếng Anh khớp với mồi câu).</li>
+        <li><strong>Công nghệ triển khai:</strong> HTML5, CSS3, JavaScript thuần, chạy trực tiếp trên trình duyệt và lưu điểm/tiến độ bằng LocalStorage.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const vocabList = [
+      { en: "habit", ipa: "/ˈhæb.ɪt/", vi: "thói quen" },
+      { en: "focus", ipa: "/ˈfəʊ.kəs/", vi: "tập trung" },
+      { en: "review", ipa: "/rɪˈvjuː/", vi: "ôn tập" },
+      { en: "skill", ipa: "/skɪl/", vi: "kỹ năng" },
+      { en: "goal", ipa: "/ɡəʊl/", vi: "mục tiêu" },
+      { en: "effort", ipa: "/ˈef.ət/", vi: "nỗ lực" },
+      { en: "deadline", ipa: "/ˈded.laɪn/", vi: "hạn chót" },
+      { en: "project", ipa: "/ˈprɒdʒ.ekt/", vi: "dự án" },
+      { en: "solution", ipa: "/səˈluː.ʃən/", vi: "giải pháp" },
+      { en: "benefit", ipa: "/ˈben.ɪ.fɪt/", vi: "lợi ích" },
+      { en: "improve", ipa: "/ɪmˈpruːv/", vi: "cải thiện" },
+      { en: "prepare", ipa: "/prɪˈpeər/", vi: "chuẩn bị" },
+      { en: "present", ipa: "/prɪˈzent/", vi: "thuyết trình" },
+      { en: "result", ipa: "/rɪˈzʌlt/", vi: "kết quả" },
+      { en: "advice", ipa: "/ədˈvaɪs/", vi: "lời khuyên" },
+      { en: "choice", ipa: "/tʃɔɪs/", vi: "sự lựa chọn" },
+      { en: "success", ipa: "/səkˈses/", vi: "thành công" },
+      { en: "knowledge", ipa: "/ˈnɒl.ɪdʒ/", vi: "kiến thức" }
+    ];
+
+    const grammarList = [
+      {
+        q: "1. I usually ___ English vocabulary in the morning.",
+        opts: ["learn", "learns", "learning", "learned"],
+        ans: 0,
+        tip: "Chủ ngữ 'I' ở thì hiện tại đơn dùng động từ nguyên mẫu: learn."
+      },
+      {
+        q: "2. She ___ to university by bus every day.",
+        opts: ["go", "goes", "going", "went"],
+        ans: 1,
+        tip: "Chủ ngữ ngôi thứ 3 số ít 'She' ở hiện tại đơn thêm -es: goes."
+      },
+      {
+        q: "3. They have studied together ___ two semesters.",
+        opts: ["since", "for", "at", "on"],
+        ans: 1,
+        tip: "Dùng 'for' trước một khoảng thời gian (two semesters)."
+      },
+      {
+        q: "4. We have lived in Vinh ___ 2022.",
+        opts: ["for", "since", "in", "during"],
+        ans: 1,
+        tip: "Dùng 'since' trước một mốc thời gian cụ thể (2022)."
+      },
+      {
+        q: "5. If you practice every day, your English ___ better.",
+        opts: ["get", "got", "will get", "getting"],
+        ans: 2,
+        tip: "Câu điều kiện loại 1: mệnh đề kết quả dùng will + V nguyên mẫu."
+      },
+      {
+        q: "6. Look! The students ___ in the library right now.",
+        opts: ["read", "reads", "are reading", "readed"],
+        ans: 2,
+        tip: "Dấu hiệu 'Look! ... right now' -> hiện tại tiếp diễn: are reading."
+      },
+      {
+        q: "7. Yesterday, we ___ our group presentation slides.",
+        opts: ["finish", "finishes", "finished", "finishing"],
+        ans: 2,
+        tip: "Dấu hiệu 'Yesterday' -> quá khứ đơn: finished."
+      },
+      {
+        q: "8. There aren't ___ new words in this short paragraph.",
+        opts: ["much", "many", "a little", "lot"],
+        ans: 1,
+        tip: "'new words' là danh từ đếm được số nhiều trong câu phủ định -> dùng many."
+      },
+      {
+        q: "9. You ___ submit your assignment before the deadline.",
+        opts: ["must", "mustn't", "needn't", "may not"],
+        ans: 0,
+        tip: "Nghĩa bắt buộc/cần thiết phải nộp bài trước hạn -> must."
+      },
+      {
+        q: "10. This exercise is ___ than the previous one.",
+        opts: ["easy", "easier", "easiest", "more easy"],
+        ans: 1,
+        tip: "So sánh hơn với tính từ ngắn kết thúc bằng -y: đổi y thành i + er -> easier."
+      },
+      {
+        q: "11. My brother enjoys ___ English podcasts at night.",
+        opts: ["listen", "to listen", "listening", "listened"],
+        ans: 2,
+        tip: "Sau 'enjoy' dùng V-ing: listening."
+      },
+      {
+        q: "12. She decided ___ a new study plan this week.",
+        opts: ["make", "to make", "making", "made"],
+        ans: 1,
+        tip: "Sau 'decide' dùng to + V nguyên mẫu: to make."
+      },
+      {
+        q: "13. We will start the meeting as soon as everyone ___.",
+        opts: ["arrive", "arrives", "arrived", "will arrive"],
+        ans: 1,
+        tip: "Trong mệnh đề trạng ngữ chỉ thời gian có 'as soon as', dùng hiện tại đơn thay cho tương lai."
+      },
+      {
+        q: "14. The notes ___ on the desk belong to Nam.",
+        opts: ["who", "which", "whom", "whose"],
+        ans: 1,
+        tip: "Thay thế cho danh từ chỉ vật 'The notes' -> dùng which."
+      },
+      {
+        q: "15. Have you ever ___ a presentation in English?",
+        opts: ["give", "gave", "given", "giving"],
+        ans: 2,
+        tip: "Thì hiện tại hoàn thành 'Have you ever + V3/ed' -> given."
+      },
+      {
+        q: "16. Could you give me some ___ on how to memorize vocabulary?",
+        opts: ["advices", "advice", "an advice", "many advice"],
+        ans: 1,
+        tip: "'advice' là danh từ không đếm được, không thêm 's' và không dùng 'an'."
+      }
+    ];
+
+    let score = Number(localStorage.getItem("lf_hf_score") || 0);
+    let hurdlesCleared = Number(localStorage.getItem("lf_hf_hurdles") || 0);
+    let fishCaught = Number(localStorage.getItem("lf_hf_fish") || 0);
+    let mastered = JSON.parse(localStorage.getItem("lf_hf_mastered") || "[]");
+
+    function updateHud() {
+      document.getElementById("scoreVal").textContent = score;
+      document.getElementById("hurdleCount").textContent = hurdlesCleared;
+      document.getElementById("fishCount").textContent = fishCaught;
+      document.getElementById("masteredVal").textContent = mastered.length;
+      localStorage.setItem("lf_hf_score", score);
+      localStorage.setItem("lf_hf_hurdles", hurdlesCleared);
+      localStorage.setItem("lf_hf_fish", fishCaught);
+      localStorage.setItem("lf_hf_mastered", JSON.stringify(mastered));
+    }
+
+    function markMastered(word) {
+      if (word && !mastered.includes(word)) mastered.push(word);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function speakWord(text) {
+      if (!text || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    // 1. Flashcard
+    let fcIndex = 0;
+    let fcShowMeaning = false;
+
+    function renderCard() {
+      const item = vocabList[fcIndex];
+      document.getElementById("fcCounter").textContent = (fcIndex + 1) + "/" + vocabList.length;
+      document.getElementById("fcWord").textContent = item.en;
+      document.getElementById("fcPhonetic").textContent = item.ipa;
+      const box = document.getElementById("fcMeaning");
+      box.textContent = item.vi;
+      box.style.display = fcShowMeaning ? "block" : "none";
+      markMastered(item.en);
+      updateHud();
+    }
+
+    function flipCard() {
+      fcShowMeaning = !fcShowMeaning;
+      renderCard();
+    }
+
+    function nextCard() {
+      fcIndex = (fcIndex + 1) % vocabList.length;
+      fcShowMeaning = false;
+      renderCard();
+    }
+
+    function prevCard() {
+      fcIndex = (fcIndex - 1 + vocabList.length) % vocabList.length;
+      fcShowMeaning = false;
+      renderCard();
+    }
+
+    // 2. Dictation
+    let dictIndex = 0;
+    function renderDictation() {
+      document.getElementById("dictCounter").textContent = (dictIndex + 1) + "/" + vocabList.length;
+      document.getElementById("dictHint").textContent = vocabList[dictIndex].vi;
+      document.getElementById("dictInput").value = "";
+      document.getElementById("dictFeedback").textContent = "";
+    }
+
+    function checkDictation() {
+      const val = document.getElementById("dictInput").value.trim().toLowerCase();
+      const item = vocabList[dictIndex];
+      const fb = document.getElementById("dictFeedback");
+      if (val === item.en.toLowerCase()) {
+        score += 10;
+        markMastered(item.en);
+        updateHud();
+        fb.className = "feedback ok";
+        fb.textContent = "Chính xác! +10 điểm.";
+      } else {
+        fb.className = "feedback err";
+        fb.textContent = "Chưa đúng. Từ đúng là: " + item.en;
+      }
+    }
+
+    function nextDictation() {
+      dictIndex = (dictIndex + 1) % vocabList.length;
+      renderDictation();
+    }
+
+    // 3. Grammar
+    let gramIndex = 0;
+    function renderGrammar() {
+      const g = grammarList[gramIndex];
+      document.getElementById("gramCounter").textContent = (gramIndex + 1) + "/" + grammarList.length;
+      document.getElementById("grammarQ").textContent = g.q;
+      document.getElementById("grammarFeedback").textContent = "";
+      const wrap = document.getElementById("grammarOpts");
+      wrap.innerHTML = "";
+      g.opts.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          const fb = document.getElementById("grammarFeedback");
+          if (idx === g.ans) {
+            score += 12;
+            updateHud();
+            fb.className = "feedback ok";
+            fb.textContent = "Đúng rồi! +12 điểm — " + g.tip;
+          } else {
+            fb.className = "feedback err";
+            fb.textContent = "Chưa đúng. " + g.tip;
+          }
+        };
+        wrap.appendChild(b);
+      });
+    }
+
+    function nextGrammar() {
+      gramIndex = (gramIndex + 1) % grammarList.length;
+      renderGrammar();
+    }
+
+    // 4. Vượt chướng ngại vật
+    let hurdleIndex = 0;
+
+    function renderHurdle() {
+      const target = vocabList[hurdleIndex % vocabList.length];
+      const runner = document.getElementById("runner");
+      runner.classList.remove("jump");
+      runner.style.left = "48px";
+
+      document.getElementById("hurdleObstacle").textContent = "Chướng ngại: " + target.vi;
+      document.getElementById("hurdleFeedback").textContent = "";
+      document.getElementById("hurdleProgress").style.width = ((hurdlesCleared % 10) * 10) + "%";
+
+      const distractors = vocabList
+        .filter(w => w.en !== target.en)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      const wrap = document.getElementById("hurdleChoices");
+      wrap.innerHTML = "";
+      choices.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.textContent = item.en;
+        btn.onclick = () => {
+          const fb = document.getElementById("hurdleFeedback");
+          if (item.en === target.en) {
+            runner.classList.add("jump");
+            runner.style.left = "165px";
+            hurdlesCleared += 1;
+            score += 15;
+            markMastered(target.en);
+            updateHud();
+            speakWord(target.en);
+            fb.className = "feedback ok";
+            fb.textContent = "Bật nhảy vượt qua thành công! '" + target.en + "' = " + target.vi + " (+15 điểm)";
+            setTimeout(() => {
+              hurdleIndex += 1;
+              renderHurdle();
+            }, 950);
+          } else {
+            runner.classList.remove("jump");
+            runner.style.left = "48px";
+            fb.className = "feedback err";
+            fb.textContent = "Vấp chướng ngại vật! '" + item.en + "' không phải '" + target.vi + "'. Thử lại nhé!";
+          }
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function nextHurdle() {
+      hurdleIndex += 1;
+      renderHurdle();
+    }
+
+    // 5. Câu cá từ vựng
+    let currentFishTarget = vocabList[0];
+
+    function spawnFishRound() {
+      currentFishTarget = vocabList[Math.floor(Math.random() * vocabList.length)];
+      document.getElementById("baitMeaning").textContent = currentFishTarget.vi;
+      document.getElementById("fishFeedback").textContent = "";
+
+      const distractors = vocabList
+        .filter(w => w.en !== currentFishTarget.en)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const pool = [currentFishTarget, ...distractors].sort(() => Math.random() - 0.5);
+
+      const row = document.getElementById("fishRow");
+      row.innerHTML = "";
+
+      pool.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "fish-btn";
+        btn.textContent = "🐟 " + item.en;
+        btn.onclick = () => {
+          const fb = document.getElementById("fishFeedback");
+          if (item.en === currentFishTarget.en) {
+            btn.classList.add("caught");
+            btn.textContent = "🎣 Đã câu được: " + item.en;
+            fishCaught += 1;
+            score += 15;
+            markMastered(item.en);
+            updateHud();
+            speakWord(item.en);
+            fb.className = "feedback ok";
+            fb.textContent = "Giật cá thành công! '" + item.en + "' nghĩa là '" + item.vi + "' (+15 điểm).";
+          } else {
+            fb.className = "feedback err";
+            fb.textContent = "Cá trượt mất rồi! '" + item.en + "' nghĩa là '" + item.vi + "', không khớp mồi '" + currentFishTarget.vi + "'.";
+          }
+        };
+        row.appendChild(btn);
+      });
+    }
+
+    updateHud();
+    renderCard();
+    renderDictation();
+    renderGrammar();
+    renderHurdle();
+    spawnFishRound();
+  </script>
+</body>
+</html>
