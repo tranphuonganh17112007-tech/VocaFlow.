@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinguaQuest 360 · Sinh Viên</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --danger: #e11d48;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .splash {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      background: radial-gradient(circle at top, #dbeafe, #eef4ff 65%);
+      padding: 24px;
+    }
+
+    .splash-orb {
+      width: 124px;
+      height: 124px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: #fff;
+      font-size: 2.2rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(37, 99, 235, 0.28);
+      animation: floaty 2.4s ease-in-out infinite;
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      border: none;
+      padding: 16px 40px;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px);
+    }
+
+    .app {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    .app.active {
+      display: block;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      padding: 12px 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .btn {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-soft:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-sound {
+      background: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn-sound:hover {
+      background: #0284c7;
+    }
+
+    .stage-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .stage-pill {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .stage-pill:hover {
+      border-color: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .stage-pill.current {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .stage-pill.completed {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stage-title {
+      font-size: 1.22rem;
+      font-weight: 900;
+    }
+
+    .progress-wrap {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      transition: width 0.25s ease;
+    }
+
+    .prompt-box {
+      background: #f8fafc;
+      border: 2px solid #dbeafe;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .big-word {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    .ipa {
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .funny-line {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px;
+    }
+
+    .opt {
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+
+    .opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .opt.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .opt.wrong {
+      background: #ffe4e6;
+      border-color: #e11d48;
+      color: #881337;
+    }
+
+    /* Game 2: Gỡ bom từ vựng */
+    .bomb-arena {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .bomb-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 2px solid #475569;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s;
+    }
+
+    .bomb-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: #0f172a;
+      transform: translateY(-2px);
+    }
+
+    .bomb-btn.defused {
+      background: #dcfce7;
+      color: #14532d;
+      border-color: #16a34a;
+    }
+
+    .bomb-btn.boom {
+      background: #fecdd3;
+      color: #881337;
+      border-color: #e11d48;
+    }
+
+    /* Game 3: Vượt chướng ngại vật */
+    .hurdle-stage {
+      position: relative;
+      height: 165px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 66%, #86efac 66%, #4ade80 100%);
+      border: 2px solid #7dd3fc;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .runner {
+      position: absolute;
+      bottom: 42px;
+      left: 36px;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 12px;
+      transition: bottom 0.25s ease, left 0.3s ease;
+    }
+
+    .runner.jump {
+      bottom: 100px;
+      left: 165px;
+    }
+
+    .blocker {
+      position: absolute;
+      bottom: 42px;
+      right: 36px;
+      background: #e11d48;
+      color: #fff;
+      font-weight: 900;
+      padding: 8px 14px;
+      border-radius: 12px;
+    }
+
+    /* Game 4: Bắt sóng nghe */
+    .radar-box {
+      background: linear-gradient(135deg, #064e3b, #065f46);
+      color: #ecfdf5;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 36px;
+    }
+
+    .wave-bar {
+      width: 7px;
+      border-radius: 999px;
+      background: #6ee7b7;
+      animation: pulseBar 0.9s ease-in-out infinite;
+    }
+
+    .wave-bar:nth-child(1) { height: 40%; animation-delay: 0s; }
+    .wave-bar:nth-child(2) { height: 85%; animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { height: 60%; animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { height: 95%; animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { height: 50%; animation-delay: 0.6s; }
+
+    @keyframes pulseBar {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.1); }
+    }
+
+    /* Game 5: Câu cá */
+    .pond {
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fef08a 0%, #fef08a 26%, #0284c7 26%, #0369a1 100%);
+      border: 2px solid #38bdf8;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .lure {
+      display: inline-block;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .fish-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .fish {
+      background: #ffffff;
+      color: #0c4a6e;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 14px 10px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.14s;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .fish:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      background: #e0f2fe;
+    }
+
+    .fish.caught {
+      background: #bbf7d0;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    /* Game 6: Xếp mảnh ghép từ */
+    .slot-box {
+      min-height: 54px;
+      background: #fff;
+      border: 2px dashed #60a5fa;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      font-size: 1.3rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #1e3a8a;
+    }
+
+    .tile-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .char-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid #93c5fd;
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 900;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .char-tile:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .msg {
+      margin-top: 14px;
+      min-height: 26px;
+      font-weight: 800;
+    }
+
+    .ok { color: var(--success); }
+    .err { color: var(--danger); }
+
+    .done-box {
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    .done-score {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 12px 0 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash">
+    <div class="splash-orb">360</div>
+    <button class="btn-start" onclick="enterApp()">Bắt đầu học</button>
+  </div>
+
+  <div id="app" class="app">
+    <div class="topbar">
+      <div class="badges">
+        <div class="badge">⭐ <span id="hudScore">0</span></div>
+        <div class="badge">🎯 <span id="hudAnswered">0</span>/360</div>
+        <div class="badge">🔊 <span id="hudVoice">Auto</span></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-soft" onclick="skipQuestion()">Bỏ qua câu này ⏭</button>
+        <button class="btn btn-soft" onclick="resetAll()">Chơi lại từ đầu</button>
+      </div>
+    </div>
+
+    <div class="stage-strip" id="stageStrip"></div>
+    <div class="card" id="stageCard"></div>
+  </div>
+
+  <script>
+    // ==================== ÂM THANH & PHÁT ÂM ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.14, type = "sine", delay = 0, gainPeak = 0.14) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    const sfx = {
+      cast() {
+        playTone(520, 0.08, "triangle", 0, 0.12);
+        playTone(760, 0.1, "sine", 0.07, 0.12);
+      },
+      catchFish() {
+        playTone(587.33, 0.09, "triangle", 0, 0.16);
+        playTone(783.99, 0.09, "triangle", 0.08, 0.16);
+        playTone(1046.5, 0.18, "sine", 0.16, 0.18);
+      },
+      splashMiss() {
+        playTone(320, 0.11, "sawtooth", 0, 0.09);
+        playTone(210, 0.16, "sine", 0.09, 0.11);
+      },
+      jumpOk() {
+        playTone(340, 0.08, "triangle", 0, 0.14);
+        playTone(540, 0.09, "triangle", 0.07, 0.14);
+        playTone(820, 0.14, "sine", 0.14, 0.15);
+      },
+      defuseOk() {
+        playTone(660, 0.08, "sine", 0, 0.15);
+        playTone(990, 0.16, "triangle", 0.08, 0.16);
+      },
+      radarLock() {
+        playTone(740, 0.08, "sine", 0, 0.14);
+        playTone(880, 0.08, "sine", 0.07, 0.14);
+        playTone(1108.73, 0.16, "triangle", 0.14, 0.16);
+      },
+      wrong() {
+        playTone(210, 0.15, "sawtooth", 0, 0.11);
+        playTone(145, 0.2, "sawtooth", 0.12, 0.11);
+      },
+      stageClear() {
+        playTone(523.25, 0.1, "triangle", 0, 0.16);
+        playTone(659.25, 0.1, "triangle", 0.1, 0.16);
+        playTone(783.99, 0.1, "triangle", 0.2, 0.16);
+        playTone(1046.5, 0.28, "sine", 0.3, 0.18);
+      }
+    };
+
+    let cachedVoice = null;
+    function pickEnglishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      cachedVoice =
+        voices.find(v => /en[-_](US|GB)/i.test(v.lang) && /natural|google|microsoft|samantha/i.test(v.name)) ||
+        voices.find(v => /^en[-_]/i.test(v.lang)) ||
+        null;
+      document.getElementById("hudVoice").textContent = cachedVoice ? cachedVoice.lang : "TTS";
+      return cachedVoice;
+    }
+
+    if ("speechSynthesis" in window) {
+      pickEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = () => pickEnglishVoice();
+    }
+
+    function speakEn(text) {
+      if (!text || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const v = cachedVoice || pickEnglishVoice();
+        if (v) utter.voice = v;
+        utter.lang = (v && v.lang) || "en-US";
+        utter.rate = 0.92;
+        utter.pitch = 1.04;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    // ==================== 360 TỪ VỰNG SINH VIÊN (6 PHẦN x 60 CÂU) ====================
+
+    // PHẦN 1 (60 câu): Đời sống giảng đường & Học tập đại học
+    const part1Vocab = [
+      { en: "lecture", ipa: "/ˈlek.tʃər/", vi: "bài giảng", joke: "Giờ giảng buổi sáng dễ ru ngủ nhất hệ mặt trời!" },
+      { en: "seminar", ipa: "/ˈsem.ɪ.nɑːr/", vi: "hội thảo chuyên đề", joke: "Nơi sinh viên tranh luận sôi nổi như chuyên gia!" },
+      { en: "syllabus", ipa: "/ˈsɪl.ə.bəs/", vi: "đề cương môn học", joke: "Tấm bản đồ sinh tồn đầu học kỳ!" },
+      { en: "curriculum", ipa: "/kəˈrɪk.jə.ləm/", vi: "chương trình đào tạo", joke: "Danh sách toàn bộ môn phải cày để ra trường!" },
+      { en: "semester", ipa: "/sɪˈmes.tər/", vi: "học kỳ", joke: "Trôi nhanh như chớp mỗi khi chưa kịp ôn bài!" },
+      { en: "credit", ipa: "/ˈkred.ɪt/", vi: "tín chỉ", joke: "Đơn vị quyết định ví tiền học phí đầu kỳ!" },
+      { en: "tuition", ipa: "/tjuːˈɪʃ.ən/", vi: "học phí", joke: "Khoản chi khiến sinh viên sống tiết kiệm cả tháng!" },
+      { en: "scholarship", ipa: "/ˈskɒl.ə.ʃɪp/", vi: "học bổng", joke: "Phần thưởng siêu xịn cho team chăm chỉ!" },
+      { en: "campus", ipa: "/ˈkæm.pəs/", vi: "khuôn viên trường", joke: "Nơi check-in quen thuộc mỗi ngày đi học!" },
+      { en: "dormitory", ipa: "/ˈdɔː.mɪ.tər.i/", vi: "ký túc xá", joke: "Ngôi nhà chung đầy ắp kỷ niệm thời sinh viên!" },
+      { en: "library", ipa: "/ˈlaɪ.brər.i/", vi: "thư viện", joke: "Thiên đường điều hòa mát lạnh mùa thi!" },
+      { en: "assignment", ipa: "/əˈsaɪn.mənt/", vi: "bài tập lớn", joke: "Người bạn đồng hành xuyên đêm của sinh viên!" },
+      { en: "deadline", ipa: "/ˈded.laɪn/", vi: "hạn chót nộp bài", joke: "Động lực giúp tốc độ gõ phím tăng gấp 10 lần!" },
+      { en: "midterm", ipa: "/ˈmɪd.tɜːm/", vi: "thi giữa kỳ", joke: "Cú khởi động nhẹ trước trận chung kết cuối kỳ!" },
+      { en: "final", ipa: "/ˈfaɪ.nəl/", vi: "thi cuối kỳ", joke: "Trùm cuối quyết định điểm tổng kết!" },
+      { en: "transcript", ipa: "/ˈtræn.skrɪpt/", vi: "bảng điểm", joke: "Tờ giấy khiến tim đập nhanh mỗi lúc mở cổng đào tạo!" },
+      { en: "major", ipa: "/ˈmeɪ.dʒər/", vi: "chuyên ngành", joke: "Con đường sự nghiệp chính mà bạn đang theo đuổi!" },
+      { en: "minor", ipa: "/ˈmaɪ.nər/", vi: "chuyên ngành phụ", joke: "Kỹ năng tay trái giúp hồ sơ thêm sáng giá!" },
+      { en: "freshman", ipa: "/ˈfreʃ.mən/", vi: "sinh viên năm nhất", joke: "Tân binh ngơ ngác tìm phòng học ngày đầu!" },
+      { en: "sophomore", ipa: "/ˈsɒf.ə.mɔːr/", vi: "sinh viên năm hai", joke: "Đã quen đường đi nước bước trong trường!" },
+      { en: "junior", ipa: "/ˈdʒuː.ni.ər/", vi: "sinh viên năm ba", joke: "Bắt đầu bước vào giai đoạn chuyên ngành sâu!" },
+      { en: "senior", ipa: "/ˈsiː.ni.ər/", vi: "sinh viên năm cuối", joke: "Chiến binh chuẩn bị bảo vệ khóa luận tốt nghiệp!" },
+      { en: "graduate", ipa: "/ˈɡrædʒ.u.ət/", vi: "tốt nghiệp", joke: "Khoảnh khắc tung mũ cử nhân rực rỡ nhất!" },
+      { en: "thesis", ipa: "/ˈθiː.sɪs/", vi: "luận văn / khóa luận", joke: "Công trình nghiên cứu tâm huyết cuối khóa!" },
+      { en: "advisor", ipa: "/ədˈvaɪ.zər/", vi: "cố vấn học tập", joke: "Người định hướng giúp bạn không đăng ký nhầm tín chỉ!" },
+      { en: "mentor", ipa: "/ˈmen.tɔːr/", vi: "người hướng dẫn", joke: "Người truyền kinh nghiệm thực chiến quý giá!" },
+      { en: "faculty", ipa: "/ˈfæk.əl.ti/", vi: "khoa / đội ngũ giảng viên", joke: "Ngôi nhà học thuật của từng khối ngành!" },
+      { en: "dean", ipa: "/diːn/", vi: "trưởng khoa", joke: "Người đứng đầu điều hành toàn khoa!" },
+      { en: "attendance", ipa: "/əˈten.dəns/", vi: "sự điểm danh", joke: "Chiếc phao cứu sinh cho điểm chuyên cần!" },
+      { en: "enroll", ipa: "/ɪnˈrəʊl/", vi: "đăng ký học phần", joke: "Cuộc chiến canh giờ săn lớp tín chỉ!" },
+      { en: "withdraw", ipa: "/wɪðˈdrɔː/", vi: "rút học phần", joke: "Quyết định chiến thuật khi lịch học quá tải!" },
+      { en: "retake", ipa: "/ˌriːˈteɪk/", vi: "học lại / thi lại", joke: "Cơ hội làm lại từ đầu để cải thiện điểm số!" },
+      { en: "plagiarism", ipa: "/ˈpleɪ.dʒər.ɪ.zəm/", vi: "đạo văn", joke: "Lỗi cấm kỵ tuyệt đối trong bài tiểu luận!" },
+      { en: "citation", ipa: "/saɪˈteɪ.ʃən/", vi: "trích dẫn nguồn", joke: "Tôn trọng tác giả giúp bài viết uy tín hơn!" },
+      { en: "reference", ipa: "/ˈref.ər.əns/", vi: "tài liệu tham khảo", joke: "Danh sách nguồn đứng cuối mỗi bài nghiên cứu!" },
+      { en: "handout", ipa: "/ˈhænd.aʊt/", vi: "tài liệu phát tay", joke: "Tờ tóm tắt kiến thức quý hơn vàng trước giờ thi!" },
+      { en: "textbook", ipa: "/ˈtekst.bʊk/", vi: "giáo trình", joke: "Cuốn sách dày cộp chứa nền tảng môn học!" },
+      { en: "notebook", ipa: "/ˈnəʊt.bʊk/", vi: "vở ghi chép", joke: "Nơi lưu giữ những ý chính giảng viên nhấn mạnh!" },
+      { en: "revise", ipa: "/rɪˈvaɪz/", vi: "ôn tập / chỉnh sửa", joke: "Xem lại bài trước khi bước vào phòng thi!" },
+      { en: "memorize", ipa: "/ˈmem.ə.raɪz/", vi: "ghi nhớ thuộc lòng", joke: "Nạp công thức vào bộ nhớ dài hạn!" },
+      { en: "comprehend", ipa: "/ˌkɒm.prɪˈhend/", vi: "hiểu thấu đáo", joke: "Hiểu bản chất thì đề đổi kiểu gì cũng làm được!" },
+      { en: "summarize", ipa: "/ˈsʌm.ər.aɪz/", vi: "tóm tắt", joke: "Cô đọng cả chương sách thành vài gạch đầu dòng!" },
+      { en: "outline", ipa: "/ˈaʊt.laɪn/", vi: "dàn ý", joke: "Bộ khung xương giúp bài viết mạch lạc!" },
+      { en: "draft", ipa: "/drɑːft/", vi: "bản nháp", joke: "Bước khởi đầu trước khi hoàn thiện bản chuẩn!" },
+      { en: "submit", ipa: "/səbˈmɪt/", vi: "nộp bài", joke: "Cú click chuột nhẹ nhõm nhất sau nhiều ngày cày!" },
+      { en: "feedback", ipa: "/ˈfiːd.bæk/", vi: "phản hồi nhận xét", joke: "Góp ý giúp sản phẩm lần sau xịn hơn!" },
+      { en: "evaluate", ipa: "/ɪˈvæl.ju.eɪt/", vi: "đánh giá", joke: "Chấm điểm công tâm dựa trên tiêu chí rõ ràng!" },
+      { en: "criterion", ipa: "/kraɪˈtɪə.ri.ən/", vi: "tiêu chí", joke: "Thước đo chuẩn để biết bài đạt mức nào!" },
+      { en: "rubric", ipa: "/ˈruː.brɪk/", vi: "thang điểm đánh giá", joke: "Bảng hướng dẫn chấm điểm chi tiết từng phần!" },
+      { en: "workshop", ipa: "/ˈwɜːk.ʃɒp/", vi: "buổi thực hành kỹ năng", joke: "Học đi đôi với hành ngay tại chỗ!" },
+      { en: "internship", ipa: "/ˈɪn.tɜːn.ʃɪp/", vi: "kỳ thực tập", joke: "Bước đệm làm quen môi trường doanh nghiệp!" },
+      { en: "orientation", ipa: "/ˌɔː.ri.enˈteɪ.ʃən/", vi: "buổi định hướng", joke: "Ngày làm quen trường lớp cho tân sinh viên!" },
+      { en: "alumni", ipa: "/əˈlʌm.naɪ/", vi: "cựu sinh viên", joke: "Các anh chị khóa trên luôn sẵn sàng chia sẻ!" },
+      { en: "fellowship", ipa: "/ˈfel.əʊ.ʃɪp/", vi: "học bổng nghiên cứu", joke: "Suất tài trợ danh giá cho dự án chuyên sâu!" },
+      { en: "exchange", ipa: "/ɪksˈtʃeɪndʒ/", vi: "trao đổi sinh viên", joke: "Cơ hội trải nghiệm học tập ở môi trường mới!" },
+      { en: "abroad", ipa: "/əˈbrɔːd/", vi: "nước ngoài", joke: "Vươn ra thế giới để mở rộng tầm nhìn!" },
+      { en: "commute", ipa: "/kəˈmjuːt/", vi: "đi lại hằng ngày", joke: "Hành trình từ phòng trọ tới giảng đường!" },
+      { en: "schedule", ipa: "/ˈʃedʒ.uːl/", vi: "thời khóa biểu", joke: "Sắp xếp giờ giấc khoa học để không trùng ca!" },
+      { en: "punctual", ipa: "/ˈpʌŋk.tʃu.əl/", vi: "đúng giờ", joke: "Điểm cộng lớn trong mắt giảng viên và nhà tuyển dụng!" },
+      { en: "diligent", ipa: "/ˈdɪl.ɪ.dʒənt/", vi: "chăm chỉ cần cù", joke: "Kiên trì mỗi ngày tạo nên kết quả vượt trội!" }
+    ];
+
+    // PHẦN 2 (60 câu): Thuyết trình, Làm việc nhóm & Giao tiếp
+    const part2Vocab = [
+      { en: "collaborate", ipa: "/kəˈlæb.ə.reɪt/", vi: "cộng tác làm việc nhóm", joke: "Chung sức thì việc khó mấy cũng xong!" },
+      { en: "cooperate", ipa: "/kəʊˈɒp.ər.eɪt/", vi: "hợp tác", joke: "Phối hợp ăn ý như một đội bóng chuyên nghiệp!" },
+      { en: "brainstorm", ipa: "/ˈbreɪn.stɔːm/", vi: "động não tìm ý tưởng", joke: "Bật mode sáng tạo tuôn ra hàng loạt ý hay!" },
+      { en: "consensus", ipa: "/kənˈsen.səs/", vi: "sự đồng thuận", joke: "Cả nhóm cùng gật đầu chốt phương án!" },
+      { en: "compromise", ipa: "/ˈkɒm.prə.maɪz/", vi: "thỏa hiệp", joke: "Mỗi bên nhường một bước để đi đường dài!" },
+      { en: "delegate", ipa: "/ˈdel.ɪ.ɡeɪt/", vi: "phân công nhiệm vụ", joke: "Chia việc đúng người đúng sở trường!" },
+      { en: "coordinate", ipa: "/kəʊˈɔː.dɪ.neɪt/", vi: "điều phối", joke: "Giữ cho mọi đầu việc chạy trơn tru đúng nhịp!" },
+      { en: "facilitate", ipa: "/fəˈsɪl.ɪ.teɪt/", vi: "tạo điều kiện thuận lợi", joke: "Gỡ vướng giúp cuộc họp diễn ra suôn sẻ!" },
+      { en: "mediate", ipa: "/ˈmiː.di.eɪt/", vi: "hòa giải trung gian", joke: "Cầu nối hạ nhiệt khi nhóm tranh luận căng!" },
+      { en: "negotiate", ipa: "/nɪˈɡəʊ.ʃi.eɪt/", vi: "đàm phán thương lượng", joke: "Trao đổi khéo léo để đôi bên cùng có lợi!" },
+      { en: "persuade", ipa: "/pəˈsweɪd/", vi: "thuyết phục", joke: "Lập luận sắc bén khiến người nghe tâm phục!" },
+      { en: "convince", ipa: "/kənˈvɪns/", vi: "làm tin phục", joke: "Đưa dẫn chứng rõ ràng để người khác tin tưởng!" },
+      { en: "articulate", ipa: "/ɑːˈtɪk.jə.lət/", vi: "diễn đạt mạch lạc", joke: "Nói rõ ý, tròn vành, nghe là hiểu ngay!" },
+      { en: "elaborate", ipa: "/ɪˈlæb.ər.ət/", vi: "trình bày chi tiết", joke: "Giải thích sâu hơn để người nghe nắm trọn!" },
+      { en: "clarify", ipa: "/ˈklær.ɪ.faɪ/", vi: "làm rõ", joke: "Xóa tan mọi hiểu nhầm ngay từ đầu!" },
+      { en: "illustrate", ipa: "/ˈɪl.ə.streɪt/", vi: "minh họa", joke: "Dùng ví dụ thực tế cho bài nói sinh động!" },
+      { en: "emphasize", ipa: "/ˈem.fə.saɪz/", vi: "nhấn mạnh", joke: "Làm nổi bật thông điệp quan trọng nhất!" },
+      { en: "demonstrate", ipa: "/ˈdem.ən.streɪt/", vi: "chứng minh / trình diễn", joke: "Nói đi đôi với làm cho thuyết phục!" },
+      { en: "audience", ipa: "/ˈɔː.di.əns/", vi: "khán giả / người nghe", joke: "Những người đang dõi theo bài thuyết trình của bạn!" },
+      { en: "engaging", ipa: "/ɪnˈɡeɪ.dʒɪŋ/", vi: "lôi cuốn hấp dẫn", joke: "Giữ chân người nghe từ phút đầu tới phút cuối!" },
+      { en: "confident", ipa: "/ˈkɒn.fɪ.dənt/", vi: "tự tin", joke: "Thần thái tỏa sáng trên bục thuyết trình!" },
+      { en: "gesture", ipa: "/ˈdʒes.tʃər/", vi: "cử chỉ điệu bộ", joke: "Ngôn ngữ tay chân giúp bài nói tự nhiên hơn!" },
+      { en: "posture", ipa: "/ˈpɒs.tʃər/", vi: "tư thế đứng", joke: "Đứng thẳng lưng tạo phong thái chuyên nghiệp!" },
+      { en: "eye-contact", ipa: "/ˈaɪ ˌkɒn.tækt/", vi: "giao tiếp bằng mắt", joke: "Kết nối trực tiếp với cả khán phòng!" },
+      { en: "tone", ipa: "/təʊn/", vi: "giọng điệu", joke: "Ngữ điệu truyền cảm giúp bài nói không bị đều đều!" },
+      { en: "fluency", ipa: "/ˈfluː.ən.si/", vi: "sự trôi chảy lưu loát", joke: "Nói mượt mà không vấp váp!" },
+      { en: "coherent", ipa: "/kəʊˈhɪə.rənt/", vi: "mạch lạc chặt chẽ", joke: "Ý trước nối ý sau logic không chê vào đâu!" },
+      { en: "concise", ipa: "/kənˈsaɪs/", vi: "ngắn gọn súc tích", joke: "Đủ ý mà không dài dòng lê thê!" },
+      { en: "relevant", ipa: "/ˈrel.ə.vənt/", vi: "liên quan đúng trọng tâm", joke: "Bám sát chủ đề, không lạc đề!" },
+      { en: "insightful", ipa: "/ˈɪn.saɪt.fəl/", vi: "sâu sắc tinh tế", joke: "Góc nhìn sắc bén khiến giảng viên gật gù!" },
+      { en: "constructive", ipa: "/kənˈstrʌk.tɪv/", vi: "mang tính xây dựng", joke: "Góp ý chân thành để cùng nhau tiến bộ!" },
+      { en: "critique", ipa: "/krɪˈtiːk/", vi: "phê bình đánh giá", joke: "Phân tích điểm mạnh yếu một cách khách quan!" },
+      { en: "rebuttal", ipa: "/rɪˈbʌt.əl/", vi: "lời phản biện", joke: "Đáp trả sắc sảo trong phần hỏi đáp Q&A!" },
+      { en: "argument", ipa: "/ˈɑːɡ.jə.mənt/", vi: "luận điểm tranh luận", joke: "Lý lẽ sắc bén bảo vệ quan điểm của nhóm!" },
+      { en: "evidence", ipa: "/ˈev.ɪ.dəns/", vi: "bằng chứng dẫn chứng", joke: "Số liệu thực tế giúp luận điểm đứng vững!" },
+      { en: "perspective", ipa: "/pəˈspek.tɪv/", vi: "góc nhìn quan điểm", joke: "Nhìn vấn đề đa chiều sẽ thấy nhiều điều mới!" },
+      { en: "consensus-building", ipa: "/kənˈsen.səs/", vi: "xây dựng tiếng nói chung", joke: "Gắn kết các thành viên về cùng một hướng!" },
+      { en: "accountable", ipa: "/əˈkaʊn.tə.bəl/", vi: "chịu trách nhiệm", joke: "Nhận phần việc nào là làm trọn vẹn phần đó!" },
+      { en: "reliable", ipa: "/rɪˈlaɪ.ə.bəl/", vi: "đáng tin cậy", joke: "Đồng đội luôn yên tâm khi giao việc cho bạn!" },
+      { en: "proactive", ipa: "/ˌprəʊˈæk.tɪv/", vi: "chủ động", joke: "Tự giác bắt tay làm trước khi được nhắc!" },
+      { en: "initiative", ipa: "/ɪˈnɪʃ.ə.tɪv/", vi: "sáng kiến / tính chủ động", joke: "Người tiên phong đề xuất giải pháp mới!" },
+      { en: "leadership", ipa: "/ˈliː.də.ʃɪp/", vi: "kỹ năng lãnh đạo", joke: "Dẫn dắt cả nhóm vượt qua deadline!" },
+      { en: "motivate", ipa: "/ˈməʊ.tɪ.veɪt/", vi: "truyền động lực", joke: "Tiếp thêm năng lượng tích cực cho đồng đội!" },
+      { en: "inspire", ipa: "/ɪnˈspaɪər/", vi: "truyền cảm hứng", joke: "Khơi dậy tinh thần sáng tạo trong tập thể!" },
+      { en: "delegate-task", ipa: "/ˈdel.ɪ.ɡeɪt/", vi: "giao đầu việc", joke: "Phân bổ công việc hợp lý tránh quá tải!" },
+      { en: "conflict", ipa: "/ˈkɒn.flɪkt/", vi: "xung đột bất đồng", joke: "Chuyện thường gặp khi làm việc nhóm cần xử lý khéo!" },
+      { en: "resolve", ipa: "/rɪˈzɒlv/", vi: "giải quyết dứt điểm", joke: "Tháo gỡ nút thắt để nhóm tiếp tục chạy!" },
+      { en: "diplomatic", ipa: "/ˌdɪp.ləˈmæt.ɪk/", vi: "khéo léo tế nhị", joke: "Giao tiếp mềm mỏng mà vẫn giữ được lập trường!" },
+      { en: "rapport", ipa: "/ræpˈɔːr/", vi: "mối quan hệ gắn kết", joke: "Tạo thiện cảm tự nhiên với người đối diện!" },
+      { en: "networking", ipa: "/ˈnet.wɜː.kɪŋ/", vi: "mở rộng mạng lưới quan hệ", joke: "Kết nối bạn bè và anh chị trong ngành!" },
+      { en: "etiquette", ipa: "/ˈet.ɪ.ket/", vi: "phép lịch sự giao tiếp", joke: "Quy tắc ứng xử chuẩn mực nơi học đường và công sở!" },
+      { en: "correspondence", ipa: "/ˌkɒr.ɪˈspɒn.dəns/", vi: "thư từ trao đổi", joke: "Viết email chuyên nghiệp gửi thầy cô và đối tác!" },
+      { en: "inquiry", ipa: "/ɪnˈkwaɪə.ri/", vi: "câu hỏi yêu cầu thông tin", joke: "Thư hỏi đáp rõ ràng lịch sự!" },
+      { en: "acknowledge", ipa: "/əkˈnɒl.ɪdʒ/", vi: "xác nhận / ghi nhận", joke: "Phản hồi ngay khi nhận được thông tin!" },
+      { en: "concisely", ipa: "/kənˈsaɪs.li/", vi: "một cách ngắn gọn", joke: "Đi thẳng vào vấn đề không vòng vo!" },
+      { en: "visual-aid", ipa: "/ˈvɪʒ.u.əl eɪd/", vi: "công cụ trực quan", joke: "Slide, biểu đồ giúp bài thuyết trình sinh động!" },
+      { en: "transition", ipa: "/trænˈzɪʃ.ən/", vi: "chuyển ý / chuyển slide", joke: "Cầu nối mượt mà giữa các phần thuyết trình!" },
+      { en: "takeaway", ipa: "/ˈteɪk.ə.weɪ/", vi: "thông điệp đọng lại", joke: "Điều cốt lõi khán giả nhớ sau bài nói!" },
+      { en: "Q-and-A", ipa: "/ˌkjuː ən ˈeɪ/", vi: "phần hỏi và đáp", joke: "Màn đấu trí thú vị cuối buổi thuyết trình!" },
+      { en: "wrap-up", ipa: "/ˈræp.ʌp/", vi: "tổng kết kết thúc", joke: "Chốt hạ gọn gàng trước khi cảm ơn khán giả!" }
+    ];
+
+    // PHẦN 3 (60 câu): Tư duy phản biện, Nghiên cứu & Số liệu
+    const part3Vocab = [
+      { en: "hypothesis", ipa: "/haɪˈpɒθ.ə.sɪs/", vi: "giả thuyết nghiên cứu", joke: "Dự đoán khoa học cần kiểm chứng bằng dữ liệu!" },
+      { en: "methodology", ipa: "/ˌmeθ.əˈdɒl.ə.dʒi/", vi: "phương pháp luận", joke: "Cách thức bài bản để thực hiện đề tài nghiên cứu!" },
+      { en: "quantitative", ipa: "/ˈkwɒn.tɪ.tə.tɪv/", vi: "định lượng", joke: "Nghiên cứu dựa trên con số và thống kê!" },
+      { en: "qualitative", ipa: "/ˈkwɒl.ɪ.tə.tɪv/", vi: "định tính", joke: "Khám phá chiều sâu qua phỏng vấn và quan sát!" },
+      { en: "variable", ipa: "/ˈveə.ri.ə.bəl/", vi: "biến số", joke: "Yếu tố thay đổi trong mô hình nghiên cứu!" },
+      { en: "correlation", ipa: "/ˌkɒr.əˈleɪ.ʃən/", vi: "sự tương quan", joke: "Mối liên hệ biến thiên giữa hai yếu tố!" },
+      { en: "causation", ipa: "/kɔːˈzeɪ.ʃən/", vi: "quan hệ nhân quả", joke: "Cái này trực tiếp gây ra cái kia!" },
+      { en: "sample", ipa: "/ˈsɑːm.pəl/", vi: "mẫu khảo sát", joke: "Nhóm đại diện cho toàn bộ đối tượng nghiên cứu!" },
+      { en: "survey", ipa: "/ˈsɜː.veɪ/", vi: "cuộc khảo sát", joke: "Bảng hỏi thu thập ý kiến thực tế từ cộng đồng!" },
+      { en: "questionnaire", ipa: "/ˌkwes.tʃəˈneər/", vi: "bảng câu hỏi", joke: "Bộ công cụ hỏi đáp được thiết kế chặt chẽ!" },
+      { en: "respondent", ipa: "/rɪˈspɒn.dənt/", vi: "người trả lời khảo sát", joke: "Những người nhiệt tình điền form giúp bạn!" },
+      { en: "empirical", ipa: "/ɪmˈpɪr.ɪ.kəl/", vi: "thực nghiệm", joke: "Dựa trên quan sát và dữ liệu thực tế!" },
+      { en: "theoretical", ipa: "/ˌθɪəˈret.ɪ.kəl/", vi: "thuộc về lý thuyết", joke: "Nền tảng học thuật làm bệ phóng cho thực hành!" },
+      { en: "framework", ipa: "/ˈfreɪm.wɜːk/", vi: "khung nghiên cứu / mô hình", joke: "Sơ đồ tổng thể định hình toàn bộ bài viết!" },
+      { en: "literature", ipa: "/ˈlɪt.rə.tʃər/", vi: "tổng quan tài liệu nghiên cứu", joke: "Kho công trình đi trước làm nền tảng tham khảo!" },
+      { en: "abstract", ipa: "/ˈæb.strækt/", vi: "tóm tắt bài báo khoa học", joke: "Đoạn mở đầu gói gọn cả công trình nghiên cứu!" },
+      { en: "conclusion", ipa: "/kənˈkluː.ʒən/", vi: "kết luận", joke: "Chốt lại phát hiện quan trọng nhất của đề tài!" },
+      { en: "implication", ipa: "/ˌɪm.plɪˈkeɪ.ʃən/", vi: "hàm ý / ý nghĩa thực tiễn", joke: "Gợi mở ứng dụng từ kết quả nghiên cứu!" },
+      { en: "limitation", ipa: "/ˌlɪm.ɪˈteɪ.ʃən/", vi: "hạn chế của nghiên cứu", joke: "Tự nhìn nhận điểm còn thiếu để hướng tới tương lai!" },
+      { en: "validity", ipa: "/vəˈlɪd.ə.ti/", vi: "tính hợp lệ / độ giá trị", joke: "Đo đúng thứ cần đo trong nghiên cứu!" },
+      { en: "reliability", ipa: "/rɪˌlaɪ.əˈbɪl.ə.ti/", vi: "độ tin cậy", joke: "Kết quả ổn định và nhất quán qua nhiều lần đo!" },
+      { en: "bias", ipa: "/ˈbaɪ.əs/", vi: "sự thiên lệch / định kiến", joke: "Yếu tố chủ quan cần loại bỏ khi phân tích!" },
+      { en: "objective", ipa: "/əbˈdʒek.tɪv/", vi: "khách quan / mục tiêu", joke: "Nhìn nhận trung thực dựa trên sự thật!" },
+      { en: "subjective", ipa: "/səbˈdʒek.tɪv/", vi: "chủ quan", joke: "Cảm nhận cá nhân có thể khác nhau ở mỗi người!" },
+      { en: "analyze", ipa: "/ˈæn.əl.aɪz/", vi: "phân tích", joke: "Mổ xẻ dữ liệu để tìm ra quy luật ẩn sau!" },
+      { en: "synthesize", ipa: "/ˈsɪn.θə.saɪz/", vi: "tổng hợp", joke: "Kết nối nhiều nguồn thông tin thành bức tranh lớn!" },
+      { en: "interpret", ipa: "/ɪnˈtɜː.prɪt/", vi: "diễn giải số liệu", joke: "Biến những con số khô khan thành câu chuyện dễ hiểu!" },
+      { en: "statistic", ipa: "/stəˈtɪs.tɪk/", vi: "số liệu thống kê", joke: "Những con số biết nói trong báo cáo!" },
+      { en: "percentage", ipa: "/pəˈsen.tɪdʒ/", vi: "tỷ lệ phần trăm", joke: "So sánh trực quan quy mô giữa các nhóm!" },
+      { en: "average", ipa: "/ˈæv.ər.ɪdʒ/", vi: "giá trị trung bình", joke: "Mức chung đại diện cho cả tập dữ liệu!" },
+      { en: "median", ipa: "/ˈmiː.di.ən/", vi: "trung vị", joke: "Con số nằm chính giữa khi xếp theo thứ tự!" },
+      { en: "deviation", ipa: "/ˌdiː.viˈeɪ.ʃən/", vi: "độ lệch", joke: "Cho biết dữ liệu phân tán rộng hay hẹp!" },
+      { en: "fluctuate", ipa: "/ˈflʌk.tʃu.eɪt/", vi: "biến động lên xuống", joke: "Đồ thị nhảy nhót theo từng giai đoạn!" },
+      { en: "surge", ipa: "/sɜːdʒ/", vi: "tăng vọt mạnh", joke: "Đường biểu diễn dựng đứng đầy ấn tượng!" },
+      { en: "decline", ipa: "/dɪˈklaɪn/", vi: "suy giảm", joke: "Xu hướng đi xuống cần tìm nguyên nhân!" },
+      { en: "stagnant", ipa: "/ˈstæɡ.nənt/", vi: "trì trệ đi ngang", joke: "Số liệu đứng yên không nhúc nhích!" },
+      { en: "benchmark", ipa: "/ˈbentʃ.mɑːk/", vi: "tiêu chuẩn đối chiếu", joke: "Cột mốc chuẩn để so sánh hiệu quả!" },
+      { en: "parameter", ipa: "/pəˈræm.ɪ.tər/", vi: "tham số", joke: "Giới hạn và điều kiện thiết lập ban đầu!" },
+      { en: "phenomenon", ipa: "/fəˈnɒm.ɪ.nən/", vi: "hiện tượng", joke: "Sự việc thực tế khơi gợi trí tò mò khoa học!" },
+      { en: "investigate", ipa: "/ɪnˈves.tɪ.ɡeɪt/", vi: "điều tra khảo cứu", joke: "Tìm hiểu ngọn ngành nguyên nhân gốc rễ!" },
+      { en: "verify", ipa: "/ˈver.ɪ.faɪ/", vi: "xác minh kiểm chứng", joke: "Kiểm tra chéo nguồn tin để tránh fake news!" },
+      { en: "scrutinize", ipa: "/ˈskruː.tɪ.naɪz/", vi: "xem xét kỹ lưỡng", joke: "Soi từng chi tiết nhỏ không bỏ sót!" },
+      { en: "deduce", ipa: "/dɪˈdjuːs/", vi: "suy luận diễn dịch", joke: "Từ quy luật chung suy ra trường hợp cụ thể!" },
+      { en: "infer", ipa: "/ɪnˈfɜːr/", vi: "suy ra hàm ý", joke: "Đọc hiểu thông điệp ẩn sau dữ liệu!" },
+      { en: "fallacy", ipa: "/ˈfæl.ə.si/", vi: "ngụy biện / sai lầm logic", joke: "Bẫy tư duy dễ mắc khi tranh luận!" },
+      { en: "assumption", ipa: "/əˈsʌmp.ʃən/", vi: "giả định", joke: "Điều tạm coi là đúng để bắt đầu phân tích!" },
+      { en: "contradict", ipa: "/ˌkɒn.trəˈdɪkt/", vi: "mâu thuẫn trái ngược", joke: "Hai kết quả đá nhau cần kiểm tra lại!" },
+      { en: "consistent", ipa: "/kənˈsɪs.tənt/", vi: "nhất quán", joke: "Trước sau như một cực kỳ vững vàng!" },
+      { en: "comprehensive", ipa: "/ˌkɒm.prɪˈhen.sɪv/", vi: "toàn diện bao quát", joke: "Phủ đủ mọi khía cạnh của vấn đề!" },
+      { en: "substantial", ipa: "/səbˈstæn.ʃəl/", vi: "đáng kể lớn lao", joke: "Mức tác động rõ rệt không thể bỏ qua!" },
+      { en: "negligible", ipa: "/ˈneɡ.lɪ.dʒə.bəl/", vi: "không đáng kể", joke: "Sai số siêu nhỏ không ảnh hưởng kết quả!" },
+      { en: "prevalent", ipa: "/ˈprev.əl.ənt/", vi: "phổ biến thịnh hành", joke: "Xu hướng xuất hiện rộng khắp hiện nay!" },
+      { en: "underlying", ipa: "/ˌʌn.dəˈlaɪ.ɪŋ/", vi: "ẩn sâu bên dưới / cốt lõi", joke: "Nguyên nhân gốc rễ thực sự của vấn đề!" },
+      { en: "paradox", ipa: "/ˈpær.ə.dɒks/", vi: "nghịch lý", joke: "Điều nghe tưởng vô lý nhưng lại có thật!" },
+      { en: "criteria", ipa: "/kraɪˈtɪə.ri.ə/", vi: "các tiêu chuẩn đánh giá", joke: "Bộ quy chuẩn để chấm điểm dự án!" },
+      { en: "empirical-data", ipa: "/ɪmˈpɪr.ɪ.kəl/", vi: "dữ liệu thực tế", joke: "Con số thu được từ khảo sát thật!" },
+      { en: "case-study", ipa: "/ˈkeɪs ˌstʌd.i/", vi: "nghiên cứu tình huống", joke: "Phân tích sâu một doanh nghiệp hoặc sự kiện điển hình!" },
+      { en: "peer-review", ipa: "/ˌpɪə rɪˈvjuː/", vi: "bình duyệt đồng cấp", joke: "Các nhà nghiên cứu kiểm tra chéo bài của nhau!" },
+      { en: "breakthrough", ipa: "/ˈbreɪk.θruː/", vi: "bước đột phá", joke: "Phát hiện mới mở ra hướng đi chưa từng có!" },
+      { en: "innovation", ipa: "/ˌɪn.əˈveɪ.ʃən/", vi: "sự đổi mới sáng tạo", joke: "Cải tiến cách làm cũ thành giải pháp thông minh!" }
+    ];
+
+    // PHẦN 4 (60 câu): Kinh tế, Quản trị & Định hướng nghề nghiệp
+    const part4Vocab = [
+      { en: "career", ipa: "/kəˈrɪər/", vi: "sự nghiệp", joke: "Hành trình phát triển bản thân dài hạn sau đại học!" },
+      { en: "resume", ipa: "/ˈrez.juː.meɪ/", vi: "sơ yếu lý lịch (CV)", joke: "Tấm vé thông hành đầu tiên bước vào vòng phỏng vấn!" },
+      { en: "portfolio", ipa: "/ˌpɔːtˈfəʊ.li.əʊ/", vi: "hồ sơ năng lực / sản phẩm", joke: "Bộ sưu tập dự án chứng minh thực lực của bạn!" },
+      { en: "recruit", ipa: "/rɪˈkruːt/", vi: "tuyển dụng", joke: "Doanh nghiệp săn tìm nhân tài trẻ!" },
+      { en: "candidate", ipa: "/ˈkæn.dɪ.dət/", vi: "ứng viên", joke: "Người tự tin bước vào phòng phỏng vấn!" },
+      { en: "interview", ipa: "/ˈɪn.tə.vjuː/", vi: "buổi phỏng vấn", joke: "Cuộc trò chuyện quyết định cơ hội nhận offer!" },
+      { en: "qualification", ipa: "/ˌkwɒl.ɪ.fɪˈkeɪ.ʃən/", vi: "bằng cấp / năng lực chuyên môn", joke: "Hành trang kiến thức bạn tích lũy trên giảng đường!" },
+      { en: "competence", ipa: "/ˈkɒm.pɪ.təns/", vi: "năng lực thực tế", joke: "Khả năng giải quyết trọn vẹn công việc được giao!" },
+      { en: "proficiency", ipa: "/prəˈfɪʃ.ən.si/", vi: "sự thành thạo", joke: "Sử dụng ngoại ngữ và công cụ mượt như pro!" },
+      { en: "adaptability", ipa: "/əˌdæp.təˈbɪl.ə.ti/", vi: "khả năng thích nghi", joke: "Kỹ năng sinh tồn số 1 trong thời đại số!" },
+      { en: "resilience", ipa: "/rɪˈzɪl.jəns/", vi: "sự kiên cường phục hồi", joke: "Bật dậy mạnh mẽ sau những lần thử sai!" },
+      { en: "entrepreneur", ipa: "/ˌɒn.trə.prəˈnɜːr/", vi: "nhà khởi nghiệp", joke: "Người dám biến ý tưởng táo bạo thành doanh nghiệp!" },
+      { en: "startup", ipa: "/ˈstɑːt.ʌp/", vi: "doanh nghiệp khởi nghiệp", joke: "Môi trường năng động sáng tạo không giới hạn!" },
+      { en: "enterprise", ipa: "/ˈen.tə.praɪz/", vi: "doanh nghiệp / tổ chức kinh doanh", joke: "Đơn vị vận hành tạo ra giá trị kinh tế!" },
+      { en: "corporation", ipa: "/ˌkɔː.pərˈeɪ.ʃən/", vi: "tập đoàn lớn", joke: "Hệ thống quy mô lớn với quy trình chuẩn chỉnh!" },
+      { en: "stakeholder", ipa: "/ˈsteɪkˌhəʊl.dər/", vi: "các bên liên quan", joke: "Khách hàng, nhân viên, cổ đông và cộng đồng!" },
+      { en: "strategy", ipa: "/ˈstræt.ə.dʒi/", vi: "chiến lược", joke: "Kế hoạch dài hạn giúp đi đúng hướng!" },
+      { en: "objective-goal", ipa: "/əbˈdʒek.tɪv/", vi: "mục tiêu cụ thể", joke: "Đích đến rõ ràng đo lường được!" },
+      { en: "efficiency", ipa: "/ɪˈfɪʃ.ən.si/", vi: "hiệu suất làm việc", joke: "Làm thông minh để tiết kiệm thời gian và chi phí!" },
+      { en: "productivity", ipa: "/ˌprɒd.ʌkˈtɪv.ə.ti/", vi: "năng suất", joke: "Tạo ra nhiều giá trị chất lượng trong cùng khoảng thời gian!" },
+      { en: "revenue", ipa: "/ˈrev.ən.juː/", vi: "doanh thu", joke: "Tổng dòng tiền thu về từ hoạt động bán hàng!" },
+      { en: "profit", ipa: "/ˈprɒf.ɪt/", vi: "lợi nhuận", joke: "Phần thưởng xứng đáng sau khi trừ mọi chi phí!" },
+      { en: "expense", ipa: "/ɪkˈspens/", vi: "chi phí", joke: "Khoản chi cần quản lý chặt chẽ để tránh thâm hụt!" },
+      { en: "budget", ipa: "/ˈbʌdʒ.ɪt/", vi: "ngân sách", joke: "Kế hoạch thu chi giúp không cháy túi cuối tháng!" },
+      { en: "investment", ipa: "/ɪnˈvest.mənt/", vi: "sự đầu tư", joke: "Đầu tư vào tri thức luôn sinh lời cao nhất!" },
+      { en: "asset", ipa: "/ˈæs.et/", vi: "tài sản", joke: "Nguồn lực giá trị mang lại lợi ích tương lai!" },
+      { en: "liability", ipa: "/ˌlaɪ.əˈbɪl.ə.ti/", vi: "nợ phải trả / nghĩa vụ", joke: "Khoản cam kết tài chính cần thanh toán đúng hạn!" },
+      { en: "audit", ipa: "/ˈɔː.dɪt/", vi: "kiểm toán", joke: "Kiểm tra tính minh bạch và chính xác của sổ sách!" },
+      { en: "accounting", ipa: "/əˈkaʊn.tɪŋ/", vi: "kế toán", joke: "Ngôn ngữ của kinh doanh với những con số chuẩn xác!" },
+      { en: "transaction", ipa: "/trænˈzæk.ʃən/", vi: "giao dịch", joke: "Hoạt động trao đổi mua bán diễn ra hằng ngày!" },
+      { en: "invoice", ipa: "/ˈɪn.vɔɪs/", vi: "hóa đơn", joke: "Chứng từ ghi nhận chi tiết hàng hóa và số tiền!" },
+      { en: "inventory", ipa: "/ˈɪn.vən.tər.i/", vi: "hàng tồn kho", joke: "Lượng hàng hóa sẵn sàng phục vụ khách!" },
+      { en: "supply-chain", ipa: "/səˈplaɪ ˌtʃeɪn/", vi: "chuỗi cung ứng", joke: "Hành trình sản phẩm từ nhà máy tới tay người dùng!" },
+      { en: "demand", ipa: "/dɪˈmɑːnd/", vi: "nhu cầu thị trường", joke: "Sức mua của khách hàng quyết định quy mô sản xuất!" },
+      { en: "inflation", ipa: "/ɪnˈfleɪ.ʃən/", vi: "lạm phát", joke: "Giá cả tăng khiến sức mua của đồng tiền giảm!" },
+      { en: "recession", ipa: "/rɪˈseʃ.ən/", vi: "suy thoái kinh tế", joke: "Giai đoạn kinh tế chậm lại cần thắt chặt chi tiêu!" },
+      { en: "sustainable", ipa: "/səˈsteɪ.nə.bəl/", vi: "bền vững", joke: "Phát triển hài hòa giữa kinh tế và môi trường!" },
+      { en: "commerce", ipa: "/ˈkɒm.ɜːs/", vi: "thương mại", joke: "Hoạt động giao thương kết nối thị trường!" },
+      { en: "consumer", ipa: "/kənˈsjuː.mər/", vi: "người tiêu dùng", joke: "Nhân vật trung tâm của mọi chiến dịch marketing!" },
+      { en: "segment", ipa: "/ˈseɡ.mənt/", vi: "phân khúc thị trường", joke: "Chia khách hàng theo nhóm nhu cầu rõ ràng!" },
+      { en: "branding", ipa: "/ˈbræn.dɪŋ/", vi: "xây dựng thương hiệu", joke: "Tạo dấu ấn riêng khiến khách nhớ mãi!" },
+      { en: "campaign", ipa: "/kæmˈpeɪn/", vi: "chiến dịch", joke: "Kế hoạch truyền thông bùng nổ thu hút sự chú ý!" },
+      { en: "promotion", ipa: "/prəˈməʊ.ʃən/", vi: "khuyến mãi / thăng tiến", joke: "Vừa có nghĩa ưu đãi bán hàng vừa là lên chức!" },
+      { en: "distribution", ipa: "/ˌdɪs.trɪˈbjuː.ʃən/", vi: "phân phối", joke: "Đưa sản phẩm phủ sóng rộng khắp các kênh bán!" },
+      { en: "retail", ipa: "/ˈriː.teɪl/", vi: "bán lẻ", joke: "Bán trực tiếp tới tay người tiêu dùng cuối!" },
+      { en: "wholesale", ipa: "/ˈhəʊl.seɪl/", vi: "bán buôn / bán sỉ", joke: "Giao dịch số lượng lớn cho đại lý!" },
+      { en: "negotiation", ipa: "/nɪˌɡəʊ.ʃiˈeɪ.ʃən/", vi: "cuộc thương lượng", joke: "Chốt hợp đồng win-win cho cả hai phía!" },
+      { en: "contract", ipa: "/ˈkɒn.trækt/", vi: "hợp đồng", joke: "Cam kết pháp lý ràng buộc quyền và nghĩa vụ!" },
+      { en: "regulation", ipa: "/ˌreɡ.jəˈleɪ.ʃən/", vi: "quy định pháp luật", joke: "Hành lang pháp lý đảm bảo cuộc chơi công bằng!" },
+      { en: "compliance", ipa: "/kəmˈplaɪ.əns/", vi: "sự tuân thủ", joke: "Làm đúng luật và chuẩn mực nghề nghiệp!" },
+      { en: "ethics", ipa: "/ˈeθ.ɪks/", vi: "đạo đức nghề nghiệp", joke: "Kim chỉ nam giữ uy tín bền lâu!" },
+      { en: "transparency", ipa: "/trænˈspær.ən.si/", vi: "tính minh bạch", joke: "Rõ ràng công khai tạo niềm tin vững chắc!" },
+      { en: "incentive", ipa: "/ɪnˈsen.tɪv/", vi: "động lực khuyến khích", joke: "Thưởng nóng giúp tinh thần làm việc tăng vọt!" },
+      { en: "compensation", ipa: "/ˌkɒm.penˈseɪ.ʃən/", vi: "lương thưởng đãi ngộ", joke: "Gói quyền lợi dành cho người lao động!" },
+      { en: "freelance", ipa: "/ˈfriː.lɑːns/", vi: "làm việc tự do", joke: "Chủ động thời gian và dự án theo năng lực!" },
+      { en: "remote", ipa: "/rɪˈməʊt/", vi: "làm việc từ xa", joke: "Chỉ cần laptop và Wi-Fi là làm việc mọi nơi!" },
+      { en: "probation", ipa: "/prəˈbeɪ.ʃən/", vi: "thời gian thử việc", joke: "Giai đoạn làm quen và chứng minh năng lực!" },
+      { en: "promotion-ladder", ipa: "/prəˈməʊ.ʃən/", vi: "lộ trình thăng tiến", joke: "Các nấc thang phát triển trong sự nghiệp!" },
+      { en: "work-life", ipa: "/ˌwɜːk ˈlaɪf/", vi: "cân bằng công việc - cuộc sống", joke: "Học hết sức, chơi hết mình không kiệt sức!" },
+      { en: "burnout", ipa: "/ˈbɜːn.aʊt/", vi: "kiệt sức vì quá tải", joke: "Tín hiệu nhắc bạn cần nghỉ ngơi nạp lại pin!" }
+    ];
+
+    // PHẦN 5 (60 câu): Công nghệ, Chuyển đổi số & Kỹ năng số
+    const part5Vocab = [
+      { en: "digital", ipa: "/ˈdɪdʒ.ɪ.təl/", vi: "kỹ thuật số", joke: "Thế giới kết nối chỉ qua một cú chạm màn hình!" },
+      { en: "transformation", ipa: "/ˌtræns.fəˈmeɪ.ʃən/", vi: "sự chuyển đổi", joke: "Thay đổi toàn diện cách học và làm việc!" },
+      { en: "algorithm", ipa: "/ˈæl.ɡə.rɪ.ðəm/", vi: "thuật toán", joke: "Bộ não chỉ đường cho mọi ứng dụng thông minh!" },
+      { en: "artificial", ipa: "/ˌɑː.tɪˈfɪʃ.əl/", vi: "nhân tạo", joke: "Trí tuệ nhân tạo đang hỗ trợ sinh viên mỗi ngày!" },
+      { en: "automation", ipa: "/ˌɔː.təˈmeɪ.ʃən/", vi: "tự động hóa", joke: "Máy móc xử lý việc lặp lại giúp tiết kiệm hàng giờ!" },
+      { en: "database", ipa: "/ˈdeɪ.tə.beɪs/", vi: "cơ sở dữ liệu", joke: "Kho lưu trữ thông tin có tổ chức siêu gọn!" },
+      { en: "cloud", ipa: "/klaʊd/", vi: "điện toán đám mây", joke: "Lưu file trên mây, mở máy nào cũng có!" },
+      { en: "synchronize", ipa: "/ˈsɪŋ.krə.naɪz/", vi: "đồng bộ hóa", joke: "Cập nhật dữ liệu tức thì trên mọi thiết bị!" },
+      { en: "interface", ipa: "/ˈɪn.tə.feɪs/", vi: "giao diện người dùng", joke: "Mặt tiền của app đẹp hay không là ở đây!" },
+      { en: "prototype", ipa: "/ˈprəʊ.tə.taɪp/", vi: "nguyên mẫu thử nghiệm", joke: "Bản dựng đầu tiên để test ý tưởng sản phẩm!" },
+      { en: "deploy", ipa: "/dɪˈplɔɪ/", vi: "triển khai đưa vào sử dụng", joke: "Đưa web/app lên mạng cho mọi người cùng trải nghiệm!" },
+      { en: "repository", ipa: "/rɪˈpɒz.ɪ.tər.i/", vi: "kho lưu trữ mã nguồn", joke: "Ngôi nhà an toàn của code trên GitHub!" },
+      { en: "encryption", ipa: "/ɪnˈkrɪp.ʃən/", vi: "mã hóa bảo mật", joke: "Khóa chặt dữ liệu trước con mắt tò mò!" },
+      { en: "cybersecurity", ipa: "/ˌsaɪ.bə.sɪˈkjʊə.rə.ti/", vi: "an ninh mạng", joke: "Lá chắn bảo vệ tài khoản và thông tin cá nhân!" },
+      { en: "authentication", ipa: "/ɔːˌθen.tɪˈkeɪ.ʃən/", vi: "xác thực danh tính", joke: "Bước kiểm tra đúng chủ nhân tài khoản!" },
+      { en: "bandwidth", ipa: "/ˈbænd.wɪdθ/", vi: "băng thông mạng", joke: "Đường truyền rộng thì tải video mượt mà!" },
+      { en: "latency", ipa: "/ˈleɪ.tən.si/", vi: "độ trễ", joke: "Kẻ thù của những trận game và họp online!" },
+      { en: "optimize", ipa: "/ˈɒp.tɪ.maɪz/", vi: "tối ưu hóa", joke: "Tinh chỉnh cho chạy nhanh và mượt hơn!" },
+      { en: "debug", ipa: "/ˌdiːˈbʌɡ/", vi: "gỡ lỗi chương trình", joke: "Truy tìm thủ phạm khiến code chạy sai!" },
+      { en: "integration", ipa: "/ˌɪn.tɪˈɡreɪ.ʃən/", vi: "sự tích hợp", joke: "Kết nối nhiều công cụ hoạt động chung nhịp!" },
+      { en: "platform", ipa: "/ˈplæt.fɔːm/", vi: "nền tảng số", joke: "Hệ sinh thái kết nối người dùng và dịch vụ!" },
+      { en: "ecosystem", ipa: "/ˈiː.kəʊˌsɪs.təm/", vi: "hệ sinh thái", joke: "Mạng lưới sản phẩm dịch vụ bổ trợ lẫn nhau!" },
+      { en: "analytics", ipa: "/ˌæn.əˈlɪt.ɪks/", vi: "phân tích dữ liệu", joke: "Đọc vị hành vi người dùng qua biểu đồ!" },
+      { en: "visualization", ipa: "/ˌvɪʒ.u.əl.aɪˈzeɪ.ʃən/", vi: "trực quan hóa dữ liệu", joke: "Biến bảng số dài dằng dặc thành biểu đồ đẹp!" },
+      { en: "spreadsheet", ipa: "/ˈspred.ʃiːt/", vi: "bảng tính điện tử", joke: "Vũ khí tính toán không thể thiếu của sinh viên kinh tế!" },
+      { en: "formula", ipa: "/ˈfɔː.mjə.lə/", vi: "công thức", joke: "Gõ đúng hàm là bảng tính tự chạy cái vèo!" },
+      { en: "shortcut", ipa: "/ˈʃɔːt.kʌt/", vi: "phím tắt / lối tắt", joke: "Ctrl+C, Ctrl+V cứu cánh mọi mùa deadline!" },
+      { en: "backup", ipa: "/ˈbæk.ʌp/", vi: "sao lưu dự phòng", joke: "Thói quen vàng giúp không mất bài lúc máy sập nguồn!" },
+      { en: "compatible", ipa: "/kəmˈpæt.ə.bəl/", vi: "tương thích", joke: "Chạy ngon lành trên cả điện thoại lẫn máy tính!" },
+      { en: "responsive", ipa: "/rɪˈspɒn.sɪv/", vi: "thích ứng mọi màn hình", joke: "Giao diện tự co giãn đẹp trên mobile và PC!" },
+      { en: "interactive", ipa: "/ˌɪn.təˈræk.tɪv/", vi: "có tính tương tác", joke: "Bấm đâu phản hồi đó cực kỳ cuốn hút!" },
+      { en: "virtual", ipa: "/ˈvɜː.tʃu.əl/", vi: "ảo / trực tuyến", joke: "Lớp học và cuộc họp qua màn hình tiện lợi!" },
+      { en: "simulation", ipa: "/ˌsɪm.jəˈleɪ.ʃən/", vi: "sự mô phỏng", joke: "Thực hành trong môi trường giả lập an toàn!" },
+      { en: "innovation-tech", ipa: "/ˌɪn.əˈveɪ.ʃən/", vi: "đổi mới công nghệ", joke: "Những phát minh thay đổi thói quen sống!" },
+      { en: "disruptive", ipa: "/dɪsˈrʌp.tɪv/", vi: "mang tính đột phá thay đổi cuộc chơi", joke: "Công nghệ mới làm đảo lộn cách làm truyền thống!" },
+      { en: "scalability", ipa: "/ˌskeɪ.ləˈbɪl.ə.ti/", vi: "khả năng mở rộng quy mô", joke: "Hệ thống chịu tải tốt khi người dùng tăng vọt!" },
+      { en: "infrastructure", ipa: "/ˈɪn.frəˌstrʌk.tʃər/", vi: "cơ sở hạ tầng", joke: "Nền móng kỹ thuật giúp mọi thứ vận hành ổn định!" },
+      { en: "connectivity", ipa: "/ˌkɒn.ekˈtɪv.ə.ti/", vi: "khả năng kết nối", joke: "Mạng khỏe là học online không lo giật lag!" },
+      { en: "notification", ipa: "/ˌnəʊ.tɪ.fɪˈkeɪ.ʃən/", vi: "thông báo", joke: "Tiếng ting ting báo tin nhắn mới từ nhóm học tập!" },
+      { en: "subscription", ipa: "/səbˈskrɪp.ʃən/", vi: "gói đăng ký dịch vụ", joke: "Đăng ký theo tháng để dùng trọn tính năng!" },
+      { en: "freemium", ipa: "/ˈfriː.mi.əm/", vi: "miễn phí cơ bản, trả phí nâng cao", joke: "Mô hình quen thuộc của hầu hết ứng dụng học tập!" },
+      { en: "user-friendly", ipa: "/ˌjuː.zə ˈfrend.li/", vi: "thân thiện dễ sử dụng", joke: "Nhìn là biết dùng ngay không cần đọc hướng dẫn dài!" },
+      { en: "navigation", ipa: "/ˌnæv.ɪˈɡeɪ.ʃən/", vi: "điều hướng", joke: "Thanh menu rõ ràng giúp tìm tính năng trong 1 giây!" },
+      { en: "accessibility", ipa: "/əkˌses.əˈbɪl.ə.ti/", vi: "khả năng tiếp cận", joke: "Thiết kế tiện lợi cho mọi đối tượng người dùng!" },
+      { en: "privacy", ipa: "/ˈprɪv.ə.si/", vi: "quyền riêng tư", joke: "Bảo vệ dữ liệu cá nhân trên không gian mạng!" },
+      { en: "credential", ipa: "/krɪˈden.ʃəl/", vi: "thông tin đăng nhập / chứng chỉ", joke: "Giữ bí mật mật khẩu tài khoản học tập!" },
+      { en: "phishing", ipa: "/ˈfɪʃ.ɪŋ/", vi: "lừa đảo đánh cắp thông tin", joke: "Cảnh giác với đường link lạ đòi nhập mật khẩu!" },
+      { en: "malware", ipa: "/ˈmæl.weər/", vi: "phần mềm độc hại", joke: "Không tải file không rõ nguồn gốc để bảo vệ máy!" },
+      { en: "cache", ipa: "/kæʃ/", vi: "bộ nhớ đệm", joke: "Lưu tạm dữ liệu giúp tải trang nhanh hơn!" },
+      { en: "cookie", ipa: "/ˈkʊk.i/", vi: "tệp lưu phiên duyệt web", joke: "Ghi nhớ trạng thái đăng nhập của bạn trên trình duyệt!" },
+      { en: "domain", ipa: "/dəˈmeɪn/", vi: "tên miền", joke: "Địa chỉ nhà của website trên Internet!" },
+      { en: "hosting", ipa: "/ˈhəʊ.stɪŋ/", vi: "dịch vụ lưu trữ web", joke: "Nơi đặt mã nguồn để website hoạt động 24/7!" },
+      { en: "open-source", ipa: "/ˌəʊ.pən ˈsɔːs/", vi: "mã nguồn mở", joke: "Cộng đồng cùng chia sẻ và phát triển miễn phí!" },
+      { en: "version", ipa: "/ˈvɜː.ʃən/", vi: "phiên bản", joke: "Bản nâng cấp mới sửa lỗi và thêm tính năng xịn!" },
+      { en: "update", ipa: "/ʌpˈdeɪt/", vi: "cập nhật", joke: "Làm mới kiến thức và phần mềm liên tục!" },
+      { en: "storage", ipa: "/ˈstɔː.rɪdʒ/", vi: "dung lượng lưu trữ", joke: "Không gian chứa tài liệu, slide và video bài giảng!" },
+      { en: "compression", ipa: "/kəmˈpreʃ.ən/", vi: "nén tệp tin", joke: "Thu gọn dung lượng file ZIP để gửi email dễ dàng!" },
+      { en: "resolution", ipa: "/ˌrez.əˈluː.ʃən/", vi: "độ phân giải", joke: "Hình ảnh sắc nét Full HD nhìn cực đã mắt!" },
+      { en: "template", ipa: "/ˈtem.pleɪt/", vi: "mẫu thiết kế có sẵn", joke: "Trợ thủ giúp làm slide và báo cáo đẹp trong tích tắc!" },
+      { en: "workflow", ipa: "/ˈwɜːk.fləʊ/", vi: "quy trình làm việc", joke: "Sắp xếp các bước gọn gàng từ đầu tới cuối!" }
+    ];
+
+    // PHẦN 6 (60 câu): Học thuật nâng cao & Từ vựng viết luận (IELTS / Academic)
+    const part6Vocab = [
+      { en: "persevere", ipa: "/ˌpɜː.sɪˈvɪər/", vi: "kiên trì bền bỉ", joke: "Gặp bài khó vẫn bám trụ tới cùng!" },
+      { en: "mitigate", ipa: "/ˈmɪt.ɪ.ɡeɪt/", vi: "giảm thiểu làm dịu", joke: "Hạn chế tối đa rủi ro trước khi xảy ra!" },
+      { en: "exacerbate", ipa: "/ɪɡˈzæs.ə.beɪt/", vi: "làm trầm trọng thêm", joke: "Trì hoãn sát giờ chỉ làm áp lực nặng hơn!" },
+      { en: "alleviate", ipa: "/əˈliː.vi.eɪt/", vi: "làm nhẹ bớt giảm bớt", joke: "Lập kế hoạch sớm giúp giảm căng thẳng mùa thi!" },
+      { en: "facilitate-adv", ipa: "/fəˈsɪl.ɪ.teɪt/", vi: "thúc đẩy tạo thuận lợi", joke: "Công nghệ giúp việc tự học dễ dàng hơn bao giờ hết!" },
+      { en: "impede", ipa: "/ɪmˈpiːd/", vi: "cản trở ngăn trở", joke: "Sự xao nhãng làm chậm tiến độ học tập!" },
+      { en: "advocate", ipa: "/ˈæd.və.keɪt/", vi: "ủng hộ tán thành", joke: "Bảo vệ quan điểm tích cực bằng lý lẽ thuyết phục!" },
+      { en: "scrutiny", ipa: "/ˈskruː.tɪ.ni/", vi: "sự xem xét kỹ lưỡng", joke: "Bài nghiên cứu vượt qua mọi vòng kiểm tra gắt gao!" },
+      { en: "ubiquitous", ipa: "/juːˈbɪk.wɪ.təs/", vi: "có mặt khắp mọi nơi", joke: "Smartphone đã trở nên phổ biến ở khắp mọi nơi!" },
+      { en: "inevitable", ipa: "/ɪˈnev.ɪ.tə.bəl/", vi: "tất yếu không thể tránh khỏi", joke: "Chuyển đổi số là xu thế tất yếu của thời đại!" },
+      { en: "paramount", ipa: "/ˈpær.ə.maʊnt/", vi: "tối quan trọng hàng đầu", joke: "Sức khỏe và tri thức luôn là ưu tiên hàng đầu!" },
+      { en: "pivotal", ipa: "/ˈpɪv.ə.təl/", vi: "then chốt mang tính bước ngoặt", joke: "Khoảnh khắc quyết định thay đổi cả hành trình!" },
+      { en: "catalyze", ipa: "/ˈkæt.əl.aɪz/", vi: "xúc tác thúc đẩy nhanh", joke: "Môi trường năng động kích thích sự tiến bộ vượt bậc!" },
+      { en: "deteriorate", ipa: "/dɪˈtɪə.ri.ə.reɪt/", vi: "sa sút xuống cấp", joke: "Bỏ bê ôn tập khiến kiến thức rơi rụng dần!" },
+      { en: "proliferate", ipa: "/prəˈlɪf.ər.eɪt/", vi: "sinh sôi tăng nhanh chóng", joke: "Các khóa học trực tuyến nở rộ mạnh mẽ!" },
+      { en: "ambiguous", ipa: "/æmˈbɪɡ.ju.əs/", vi: "mơ hồ đa nghĩa", joke: "Đề bài cần rõ ràng tránh gây hiểu nhầm!" },
+      { en: "coherent-adv", ipa: "/kəʊˈhɪə.rənt/", vi: "chặt chẽ logic", joke: "Bài luận mạch lạc ghi điểm tuyệt đối!" },
+      { en: "plausible", ipa: "/ˈplɔː.zə.bəl/", vi: "hợp lý có sức thuyết phục", joke: "Giả thuyết nghe rất có cơ sở khoa học!" },
+      { en: "feasible", ipa: "/ˈfiː.zə.bəl/", vi: "khả thi thực hiện được", joke: "Kế hoạch thực tế có thể triển khai ngay!" },
+      { en: "viable", ipa: "/ˈvaɪ.ə.bəl/", vi: "có khả năng tồn tại và phát triển", joke: "Mô hình kinh doanh bền vững lâu dài!" },
+      { en: "tangible", ipa: "/ˈtæn.dʒə.bəl/", vi: "hữu hình rõ rệt", joke: "Kết quả cụ thể nhìn thấy và đo đếm được!" },
+      { en: "intangible", ipa: "/ɪnˈtæn.dʒə.bəl/", vi: "vô hình", joke: "Uy tín và thương hiệu là tài sản vô hình quý giá!" },
+      { en: "intrinsic", ipa: "/ɪnˈtrɪn.zɪk/", vi: "nội tại bên trong", joke: "Đam mê tự thân là động lực bền bỉ nhất!" },
+      { en: "extrinsic", ipa: "/ekˈstrɪn.zɪk/", vi: "bên ngoài tác động", joke: "Điểm số và phần thưởng là động lực bên ngoài!" },
+      { en: "autonomous", ipa: "/ɔːˈtɒn.ə.məs/", vi: "tự chủ độc lập", joke: "Sinh viên đại học cần rèn tính tự học chủ động!" },
+      { en: "collaborative", ipa: "/kəˈlæb.ər.ə.tɪv/", vi: "có tính hợp tác cao", joke: "Tinh thần đồng đội làm nên thành công chung!" },
+      { en: "interdisciplinary", ipa: "/ˌɪn.təˌdɪs.əˈplɪn.ər.i/", vi: "liên ngành", joke: "Kết hợp kiến thức kinh tế và công nghệ cực chất!" },
+      { en: "holistic", ipa: "/həʊˈlɪs.tɪk/", vi: "tổng thể toàn diện", joke: "Nhìn bao quát cả bức tranh thay vì từng mảnh nhỏ!" },
+      { en: "pragmatic", ipa: "/præɡˈmæt.ɪk/", vi: "thực tế thực dụng", joke: "Giải pháp tập trung vào hiệu quả ứng dụng!" },
+      { en: "meticulous", ipa: "/məˈtɪk.jə.ləs/", vi: "tỉ mỉ cẩn trọng", joke: "Soát kỹ từng dấu chấm phẩy trước khi nộp bài!" },
+      { en: "versatile", ipa: "/ˈvɜː.sə.taɪl/", vi: "đa năng linh hoạt", joke: "Kỹ năng nào cũng xử lý gọn gàng!" },
+      { en: "astute", ipa: "/əˈstjuːt/", vi: "sắc sảo nhạy bén", joke: "Nhận định tình huống nhanh và chuẩn xác!" },
+      { en: "eloquent", ipa: "/ˈel.ə.kwənt/", vi: "hùng biện lưu loát", joke: "Khả năng diễn thuyết chạm tới cảm xúc người nghe!" },
+      { en: "succinct", ipa: "/səkˈsɪŋkt/", vi: "ngắn gọn cô đọng", joke: "Ít chữ nhưng hàm lượng thông tin cực cao!" },
+      { en: "superfluous", ipa: "/suːˈpɜː.flu.əs/", vi: "dư thừa không cần thiết", joke: "Cắt bỏ câu chữ thừa để bài viết sắc gọn!" },
+      { en: "substantiate", ipa: "/səbˈstæn.ʃi.eɪt/", vi: "chứng minh bằng dẫn chứng", joke: "Củng cố lập luận bằng số liệu cụ thể!" },
+      { en: "corroborate", ipa: "/kəˈrɒb.ə.reɪt/", vi: "xác nhận củng cố thêm", joke: "Nhiều nguồn độc lập cùng khẳng định một kết quả!" },
+      { en: "refute", ipa: "/rɪˈfjuːt/", vi: "bác bỏ phản bác", joke: "Dùng lập luận sắc bén chỉ ra điểm sai!" },
+      { en: "reconcile", ipa: "/ˈrek.ən.saɪl/", vi: "dung hòa / đối chiếu", joke: "Đối chiếu sổ sách và dung hòa hai quan điểm!" },
+      { en: "discrepancy", ipa: "/dɪˈskrep.ən.si/", vi: "sự chênh lệch sai khác", joke: "Tìm ra lý do hai bảng số liệu chưa khớp nhau!" },
+      { en: "anomaly", ipa: "/əˈnɒm.ə.li/", vi: "sự bất thường ngoại lệ", joke: "Điểm dữ liệu lạ nổi bật giữa biểu đồ!" },
+      { en: "precedent", ipa: "/ˈpres.ɪ.dənt/", vi: "tiền lệ", joke: "Ví dụ đi trước làm chuẩn mực tham khảo!" },
+      { en: "criterion-adv", ipa: "/kraɪˈtɪə.ri.ən/", vi: "chuẩn mực xét duyệt", joke: "Điều kiện tiên quyết để đánh giá chất lượng!" },
+      { en: "prerequisite", ipa: "/ˌpriːˈrek.wɪ.zɪt/", vi: "điều kiện tiên quyết / môn tiên quyết", joke: "Phải qua môn này mới được đăng ký môn sau!" },
+      { en: "culminate", ipa: "/ˈkʌl.mɪ.neɪt/", vi: "lên đến đỉnh điểm / kết thúc bằng", joke: "Bốn năm đại học kết tinh qua buổi bảo vệ khóa luận!" },
+      { en: "immerse", ipa: "/ɪˈmɜːs/", vi: "đắm mình tập trung sâu", joke: "Tập trung 100% công lực vào việc học!" },
+      { en: "consolidate", ipa: "/kənˈsɒl.ɪ.deɪt/", vi: "củng cố hệ thống lại", joke: "Tổng ôn kiến thức cho chắc nền tảng!" },
+      { en: "disseminate", ipa: "/dɪˈsem.ɪ.neɪt/", vi: "phổ biến lan tỏa", joke: "Chia sẻ tri thức hữu ích tới cộng đồng!" },
+      { en: "foster", ipa: "/ˈfɒs.tər/", vi: "nuôi dưỡng thúc đẩy", joke: "Khuyến khích tinh thần sáng tạo của sinh viên!" },
+      { en: "hinder", ipa: "/ˈhɪn.dər/", vi: "gây trở ngại", joke: "Vượt qua rào cản tâm lý để tự tin giao tiếp!" },
+      { en: "bolster", ipa: "/ˈbəʊl.stər/", vi: "tăng cường củng cố", joke: "Thêm dẫn chứng giúp bài luận vững như bàn thạch!" },
+      { en: "undermine", ipa: "/ˌʌn.dəˈmaɪn/", vi: "làm suy yếu xói mòn", joke: "Thói quen trì hoãn âm thầm bào mòn kết quả học!" },
+      { en: "scrutinize-adv", ipa: "/ˈskruː.tɪ.naɪz/", vi: "thẩm định kỹ càng", joke: "Kiểm tra chéo từng con số trước khi công bố!" },
+      { en: "encompass", ipa: "/ɪnˈkʌm.pəs/", vi: "bao gồm chứa đựng", joke: "Chủ đề rộng lớn bao quát nhiều lĩnh vực!" },
+      { en: "exemplify", ipa: "/ɪɡˈzem.plɪ.faɪ/", vi: "làm ví dụ điển hình", joke: "Minh họa rõ nét cho nguyên lý lý thuyết!" },
+      { en: "juxtapose", ipa: "/ˌdʒʌk.stəˈpəʊz/", vi: "đặt cạnh nhau để so sánh", joke: "Đối chiếu hai mô hình để thấy rõ ưu nhược điểm!" },
+      { en: "extrapolate", ipa: "/ɪkˈstræp.ə.leɪt/", vi: "ngoại suy dự đoán", joke: "Từ xu hướng hiện tại dự báo tương lai!" },
+      { en: "trajectory", ipa: "/trəˈdʒek.tər.i/", vi: "quỹ đạo / lộ trình phát triển", joke: "Đường hướng tăng trưởng rõ ràng theo thời gian!" },
+      { en: "culmination", ipa: "/ˌkʌl.mɪˈneɪ.ʃən/", vi: "thành quả đỉnh cao", joke: "Trái ngọt xứng đáng sau hành trình nỗ lực!" },
+      { en: "mastery", ipa: "/ˈmɑː.stər.i/", vi: "sự tinh thông làm chủ", joke: "Chinh phục trọn vẹn 360 từ vựng sinh viên!" }
+    ];
+
+    // 6 phần — mỗi phần 60 câu, không khóa, tự do chuyển đổi giữa các phần
+    const STAGES = [
+      { id: 0, name: "P1 · Giảng đường (60)", mode: "quiz", items: part1Vocab },
+      { id: 1, name: "P2 · Gỡ bom nhóm (60)", mode: "bomb", items: part2Vocab },
+      { id: 2, name: "P3 · Vượt rào số liệu (60)", mode: "hurdle", items: part3Vocab },
+      { id: 3, name: "P4 · Bắt sóng sự nghiệp (60)", mode: "radar", items: part4Vocab },
+      { id: 4, name: "P5 · Câu cá công nghệ (60)", mode: "fish", items: part5Vocab },
+      { id: 5, name: "P6 · Ráp chữ học thuật (60)", mode: "puzzle", items: part6Vocab }
+    ];
+
+    let state = {
+      score: 0,
+      currentStage: 0,
+      stageProgress: [0, 0, 0, 0, 0, 0], // Lưu tiến độ riêng từng phần
+      completedStages: [],
+      answeredCount: 0,
+      finishedAll: false
+    };
+
+    let currentChoices = [];
+    let currentFishList = [];
+    let builtLetters = [];
+    let inputLocked = false;
+
+    function enterApp() {
+      getAudioCtx();
+      pickEnglishVoice();
+      document.getElementById("splash").style.display = "none";
+      document.getElementById("app").classList.add("active");
+      renderAll();
+    }
+
+    function resetAll() {
+      state = {
+        score: 0,
+        currentStage: 0,
+        stageProgress: [0, 0, 0, 0, 0, 0],
+        completedStages: [],
+        answeredCount: 0,
+        finishedAll: false
+      };
+      renderAll();
+    }
+
+    // Cho phép chọn tự do bất kỳ phần nào mà không bị khóa
+    function selectStage(stageId) {
+      if (inputLocked) return;
+      state.finishedAll = false;
+      state.currentStage = stageId;
+      // Nếu phần đó đã làm hết 60 câu, cho phép chơi lại từ câu 1 của phần đó
+      if (state.stageProgress[stageId] >= STAGES[stageId].items.length) {
+        state.stageProgress[stageId] = 0;
+      }
+      renderAll();
+    }
+
+    function skipQuestion() {
+      if (inputLocked || state.finishedAll) return;
+      const stage = STAGES[state.currentStage];
+      const qIndex = state.stageProgress[state.currentStage];
+      if (qIndex + 1 < stage.items.length) {
+        state.stageProgress[state.currentStage] = qIndex + 1;
+        renderAll();
+      } else {
+        completeCurrentStage();
+      }
+    }
+
+    function allVocabPool() {
+      return [
+        ...part1Vocab,
+        ...part2Vocab,
+        ...part3Vocab,
+        ...part4Vocab,
+        ...part5Vocab,
+        ...part6Vocab
+      ];
+    }
+
+    function makeChoices(targetItem) {
+      const currentItems = STAGES[state.currentStage].items.filter(x => x.en !== targetItem.en);
+      const distractors = [...currentItems].sort(() => Math.random() - 0.5).slice(0, 3);
+      return [targetItem, ...distractors].sort(() => Math.random() - 0.5);
+    }
+
+    function renderStrip() {
+      const strip = document.getElementById("stageStrip");
+      strip.innerHTML = "";
+      STAGES.forEach(st => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isDone = state.completedStages.includes(st.id);
+        const isCurrent = !state.finishedAll && state.currentStage === st.id;
+        btn.className = "stage-pill " + (isCurrent ? "current" : isDone ? "completed" : "");
+        const progressLabel = `${Math.min(state.stageProgress[st.id], st.items.length)}/${st.items.length}`;
+        btn.textContent = (isDone ? "✅ " : isCurrent ? "▶ " : "") + st.name.replace(" (60)", "") + ` (${progressLabel})`;
+        btn.onclick = () => selectStage(st.id);
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderHud() {
+      document.getElementById("hudScore").textContent = state.score;
+      document.getElementById("hudAnswered").textContent = state.answeredCount;
+    }
+
+    function renderAll() {
+      renderHud();
+      renderStrip();
+      const card = document.getElementById("stageCard");
+
+      if (state.finishedAll) {
+        card.innerHTML = `
+          <div class="done-box">
+            <div class="big-word">🎉 Hoàn thành tất cả các phần!</div>
+            <div class="done-score">⭐ ${state.score} điểm</div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn" onclick="selectStage(0)">Ôn lại từ Phần 1</button>
+              <button class="btn btn-soft" onclick="resetAll()">Chơi lại từ đầu</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const stage = STAGES[state.currentStage];
+      const qIndex = state.stageProgress[state.currentStage];
+      const item = stage.items[qIndex];
+      const pct = Math.round(((qIndex + 1) / stage.items.length) * 100);
+      inputLocked = false;
+
+      if (stage.mode === "quiz") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">Câu ${qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="prompt-box">
+            <div class="big-word">${item.en}</div>
+            <div class="ipa">${item.ipa}</div>
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe phát âm</button>
+            </div>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="opt" id="opt_${idx}" onclick="answerQuiz(${idx})">${c.vi}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+        speakEn(item.en);
+      } else if (stage.mode === "bomb") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">Câu ${qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="bomb-arena">
+            <div>
+              <div style="font-weight:900; font-size:1.15rem;">💣 ${item.vi}</div>
+              <div style="opacity:0.85; font-size:0.92rem; margin-top:4px;">${item.joke}</div>
+            </div>
+            <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe từ</button>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="bomb-btn" id="bomb_${idx}" onclick="answerBomb(${idx})">🧨 ${c.en}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      } else if (stage.mode === "hurdle") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">Câu ${qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="hurdle-stage">
+            <div class="runner" id="runner">🏃</div>
+            <div class="blocker" id="blocker">🚧 ${item.vi}</div>
+          </div>
+          <div class="prompt-box" style="padding:14px; margin-bottom:14px;">
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe gợi ý</button>
+            </div>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="opt" id="opt_${idx}" onclick="answerHurdle(${idx})">${c.en}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      } else if (stage.mode === "radar") {
+        currentChoices = makeChoices(item);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">Câu ${qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="radar-box">
+            <div>
+              <div style="font-weight:900; font-size:1.1rem;">📡 FM ${(88 + qIndex * 0.35).toFixed(1)} MHz</div>
+              <div style="opacity:0.9; font-size:0.92rem; margin-top:4px;">${item.joke}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="wave-bars">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                <div class="wave-bar"></div><div class="wave-bar"></div>
+              </div>
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Phát sóng</button>
+            </div>
+          </div>
+          <div class="opts">
+            ${currentChoices.map((c, idx) => `
+              <button class="opt" id="opt_${idx}" onclick="answerRadar(${idx})">${c.en} — ${c.vi}</button>
+            `).join("")}
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+        speakEn(item.en);
+      } else if (stage.mode === "fish") {
+        currentFishList = makeChoices(item);
+        sfx.cast();
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">Câu ${qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="pond">
+            <div class="lure">🎣 ${item.vi}</div>
+            <div class="fish-grid">
+              ${currentFishList.map((f, idx) => `
+                <button class="fish" id="fish_${idx}" onclick="answerFish(${idx})">🐟 ${f.en}</button>
+              `).join("")}
+            </div>
+          </div>
+          <div class="prompt-box" style="padding:12px; margin-bottom:0;">
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe tiếng cá</button>
+            </div>
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      } else if (stage.mode === "puzzle") {
+        builtLetters = [];
+        const chars = item.en.split("").map((ch, idx) => ({ ch, idx })).sort(() => Math.random() - 0.5);
+        card.innerHTML = `
+          <div class="stage-head">
+            <div class="stage-title">${stage.name}</div>
+            <div class="badge">Câu ${qIndex + 1}/${stage.items.length}</div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+          <div class="prompt-box" style="padding:16px; margin-bottom:14px;">
+            <div class="big-word" style="font-size:1.5rem;">${item.vi}</div>
+            <div class="funny-line">${item.joke}</div>
+            <div style="margin-top:10px;">
+              <button class="btn btn-sound" onclick="speakEn('${item.en}')">🔊 Nghe gợi ý</button>
+            </div>
+          </div>
+          <div class="slot-box" id="slotBox"></div>
+          <div class="tile-bank" id="tileBank">
+            ${chars.map(obj => `
+              <button class="char-tile" onclick="pickChar('${obj.ch}', this)">${obj.ch}</button>
+            `).join("")}
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn" onclick="checkPuzzle()">Xác nhận</button>
+            <button class="btn btn-soft" onclick="renderAll()">Xóa xếp lại</button>
+          </div>
+          <div class="msg" id="msg"></div>
+        `;
+      }
+    }
+
+    function completeCurrentStage() {
+      const stage = STAGES[state.currentStage];
+      state.stageProgress[state.currentStage] = stage.items.length;
+      if (!state.completedStages.includes(stage.id)) {
+        state.completedStages.push(stage.id);
+      }
+      sfx.stageClear();
+
+      // Tự chuyển sang phần kế tiếp nhưng KHÔNG khóa phần vừa xong
+      if (state.currentStage + 1 < STAGES.length) {
+        state.currentStage += 1;
+        if (state.stageProgress[state.currentStage] >= STAGES[state.currentStage].items.length) {
+          state.stageProgress[state.currentStage] = 0;
+        }
+        renderAll();
+      } else {
+        state.finishedAll = true;
+        renderAll();
+      }
+    }
+
+    function advanceQuestion(bonus) {
+      inputLocked = true;
+      state.score += bonus;
+      state.answeredCount += 1;
+      renderHud();
+
+      const stage = STAGES[state.currentStage];
+      const qIndex = state.stageProgress[state.currentStage];
+
+      setTimeout(() => {
+        if (qIndex + 1 < stage.items.length) {
+          state.stageProgress[state.currentStage] = qIndex + 1;
+          renderAll();
+        } else {
+          completeCurrentStage();
+        }
+      }, 750);
+    }
+
+    function getCurrentItem() {
+      const stage = STAGES[state.currentStage];
+      return stage.items[state.stageProgress[state.currentStage]];
+    }
+
+    function answerQuiz(idx) {
+      if (inputLocked) return;
+      const target = getCurrentItem();
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("opt_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("correct");
+        speakEn(target.en);
+        playTone(680, 0.12, "triangle", 0, 0.14);
+        msg.className = "msg ok";
+        msg.textContent = `+10 · ${target.en} = ${target.vi}`;
+        advanceQuestion(10);
+      } else {
+        btn.classList.add("wrong");
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${picked.vi}`;
+      }
+    }
+
+    function answerBomb(idx) {
+      if (inputLocked) return;
+      const target = getCurrentItem();
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("bomb_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("defused");
+        btn.textContent = `🛡️ ${picked.en}`;
+        sfx.defuseOk();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+12 · ${target.en}`;
+        advanceQuestion(12);
+      } else {
+        btn.classList.add("boom");
+        btn.textContent = `💥 ${picked.en}`;
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `💥 ${picked.en}`;
+      }
+    }
+
+    function answerHurdle(idx) {
+      if (inputLocked) return;
+      const target = getCurrentItem();
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("opt_" + idx);
+      const runner = document.getElementById("runner");
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("correct");
+        runner.classList.add("jump");
+        sfx.jumpOk();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+15 · ${target.en} (${target.ipa})`;
+        advanceQuestion(15);
+      } else {
+        btn.classList.add("wrong");
+        runner.classList.remove("jump");
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${picked.en}`;
+      }
+    }
+
+    function answerRadar(idx) {
+      if (inputLocked) return;
+      const target = getCurrentItem();
+      const picked = currentChoices[idx];
+      const btn = document.getElementById("opt_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("correct");
+        sfx.radarLock();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+18 · ${target.en} = ${target.vi}`;
+        advanceQuestion(18);
+      } else {
+        btn.classList.add("wrong");
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${picked.en}`;
+      }
+    }
+
+    function answerFish(idx) {
+      if (inputLocked) return;
+      const target = getCurrentItem();
+      const picked = currentFishList[idx];
+      const btn = document.getElementById("fish_" + idx);
+      const msg = document.getElementById("msg");
+
+      if (picked.en === target.en) {
+        btn.classList.add("caught");
+        btn.textContent = `🎣 ${picked.en}`;
+        sfx.catchFish();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+20 · ${target.en} = ${target.vi}`;
+        advanceQuestion(20);
+      } else {
+        sfx.splashMiss();
+        msg.className = "msg err";
+        msg.textContent = `💦 ${picked.en}`;
+      }
+    }
+
+    function pickChar(ch, btn) {
+      if (inputLocked) return;
+      btn.disabled = true;
+      builtLetters.push(ch);
+      playTone(540 + builtLetters.length * 45, 0.06, "sine", 0, 0.1);
+      document.getElementById("slotBox").textContent = builtLetters.join("");
+    }
+
+    function checkPuzzle() {
+      if (inputLocked) return;
+      const target = getCurrentItem();
+      const guess = builtLetters.join("");
+      const msg = document.getElementById("msg");
+
+      if (guess.toLowerCase() === target.en.toLowerCase()) {
+        sfx.catchFish();
+        speakEn(target.en);
+        msg.className = "msg ok";
+        msg.textContent = `+25 · ${target.en} (${target.ipa})`;
+        advanceQuestion(25);
+      } else {
+        sfx.wrong();
+        msg.className = "msg err";
+        msg.textContent = `✗ ${guess || "..."}`;
+      }
+    }
+  </script>
+</body>
+</html>
